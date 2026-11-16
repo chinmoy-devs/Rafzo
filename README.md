@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rafzo — Next-Gen Electronic E-Commerce Platform
 
-## Getting Started
+A futuristic, high-performance electronics e-commerce web application inspired by cybernetic aesthetics and modern minimal design. Built from the ground up using **Next.js 16 App Router**, **React 19**, **Tailwind CSS v4**, **TypeScript**, and **Framer Motion**.
 
-First, run the development server:
+---
 
+## 🌟 Key Features
+
+- **Pixel-Perfect Figma Translation**:
+  - Implemented strictly from the official Figma design system artboards.
+  - Custom 3D metallic typography, holographic cyan badges, and glowing glassmorphism cards.
+- **Seamless Dual-Theme System (Light & Dark Mode)**:
+  - **Light Mode**: Crisp white background (`#ffffff`), soft neutral containers (`#f6f6f6`), elegant dark slate typography (`#0f172a`), and inverted header icons.
+  - **Dark Mode**: Cyberpunk deep navy (`#020d18` / `#041221`), glowing blue borders (`#449df6`), and high-contrast neon accents.
+  - Automatic persistence using `localStorage` with zero theme-flicker on load.
+- **Complete Suite of Pages & Flows**:
+  - **Home (`/`)**: Dynamic hero section, animated category carousel, featured products, "Upgrade Your Tech" deal bento, and interactive testimonial deck.
+  - **Shop (`/shop`)**: 3x3 product catalog with custom availability, category, color, and size filter sidebar, search pill, and sorting.
+  - **Product Details (`/products/[slug]`)**: High-res image gallery, variant selectors, spec sheets, reviews, and quick add-to-cart.
+  - **Cart (`/cart`)**: 4-column blue header table, coupon code voucher engine, instant subtotal/tax calculations, and Order Summary card.
+  - **Checkout (`/checkout`)**: Multi-step delivery info, shipping method, and payment selection.
+  - **Payment Confirmation (`/payment-confirmation`)**: Order success screen with tracking summary and downloadable invoice receipt.
+  - **Order Tracking (`/track-order`)**: Real-time status stepper (Ordered -> Processing -> In Transit -> Delivered).
+  - **Discount Deals (`/discount`)**: Mega clearance countdown and flash sale coupon codes (`MEGA50`, `TECH25`, `RAFZO50`).
+  - **About Us (`/about`) & Contact (`/contact`)**: Brand story, interactive contact forms, and office locations.
+  - **404 Not Found (`/not-found`)**: Cyberpunk error screen with quick navigation.
+
+---
+
+## 🚀 Tech Stack
+
+- **Framework**: Next.js 16.4.6 (App Router with Turbopack)
+- **UI Library**: React 19.3.0
+- **Styling**: Tailwind CSS 4.3.3
+- **Animations**: Framer Motion 12
+- **Icons**: Lucide React & Figma Vector SVGs
+- **Database**: Mongoose (Ready for MongoDB backend connection)
+- **Language**: TypeScript 5
+
+---
+
+## 💻 Getting Started
+
+### 1. Install Dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Run the Development Server
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🚢 Quick Deploy Script
 
-To learn more about Next.js, take a look at the following resources:
+To push your latest changes directly to GitHub:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+./deploy.ps1
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Or provide a custom commit message:
+```powershell
+./deploy.ps1 -Message "feat: add new feature"
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Repository: [git@github.com:chinmoy-devs/Rafzo.git](https://github.com/chinmoy-devs/Rafzo)
