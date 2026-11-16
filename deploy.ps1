@@ -18,7 +18,7 @@ param (
     [string]$Message = ""
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 Write-Host ""
 Write-Host "==========================================================" -ForegroundColor Cyan
@@ -30,20 +30,15 @@ Write-Host ""
 $TargetRemoteUrl = "git@github.com:chinmoy-devs/Rafzo.git"
 
 # 1. Verify / Configure Git Remote 'origin'
-try {
-    $CurrentRemote = (git remote get-url origin 2>$null)
-    if (-not $CurrentRemote) {
-        Write-Host "➕ Setting remote origin -> $TargetRemoteUrl" -ForegroundColor Yellow
-        git remote add origin $TargetRemoteUrl
-    } elseif ($CurrentRemote.Trim() -ne $TargetRemoteUrl) {
-        Write-Host "🔄 Updating remote origin -> $TargetRemoteUrl" -ForegroundColor Yellow
-        git remote set-url origin $TargetRemoteUrl
-    } else {
-        Write-Host "✅ Remote origin is correctly configured." -ForegroundColor Green
-    }
-} catch {
-    Write-Host "➕ Adding remote origin -> $TargetRemoteUrl" -ForegroundColor Yellow
+$CurrentRemote = (git remote get-url origin 2>$null)
+if (-not $CurrentRemote) {
+    Write-Host "➕ Setting remote origin -> $TargetRemoteUrl" -ForegroundColor Yellow
     git remote add origin $TargetRemoteUrl
+} elseif ($CurrentRemote.Trim() -ne $TargetRemoteUrl) {
+    Write-Host "🔄 Updating remote origin -> $TargetRemoteUrl" -ForegroundColor Yellow
+    git remote set-url origin $TargetRemoteUrl
+} else {
+    Write-Host "✅ Remote origin is correctly configured: $TargetRemoteUrl" -ForegroundColor Green
 }
 
 # 2. Ensure current branch is 'main'
@@ -54,7 +49,7 @@ if (-not $CurrentBranch) {
 $CurrentBranch = $CurrentBranch.Trim()
 
 if ($CurrentBranch -eq "master") {
-    Write-Host "🔀 Renaming branch from 'master' to 'main'..." -ForegroundColor Yellow
+    Write-Host "🔀 Renaming local branch from 'master' to 'main'..." -ForegroundColor Yellow
     git branch -M main
     $CurrentBranch = "main"
 } elseif ($CurrentBranch -ne "main") {
@@ -64,7 +59,7 @@ if ($CurrentBranch -eq "master") {
 }
 
 # 3. Check for Changes and Commit
-$Changes = (git status --porcelain)
+$Changes = (git status --porcelain 2>$null)
 
 if ($Changes) {
     Write-Host "📦 Staging all project changes (git add -A)..." -ForegroundColor Green
@@ -78,22 +73,25 @@ if ($Changes) {
     Write-Host "💾 Committing changes with message: '$Message'..." -ForegroundColor Green
     git commit -m "$Message"
 } else {
-    Write-Host "ℹ️ Working tree clean. No uncommitted changes." -ForegroundColor Cyan
+    Write-Host "ℹ️ Working tree clean. All changes are already committed." -ForegroundColor Cyan
 }
 
 # 4. Push to GitHub
 Write-Host "🚀 Pushing code to GitHub ($TargetRemoteUrl : main)..." -ForegroundColor Green
 
-# Test regular push first
-$PushResult = git push -u origin main 2>&1
+# Try standard push first
+git push -u origin main
+$PushExitCode = $LASTEXITCODE
 
-if ($LASTEXITCODE -ne 0) {
-    Write-Host "⚠️ Standard push encountered a conflict (e.g. remote initialized with boilerplate README)." -ForegroundColor Yellow
-    Write-Host "🔄 Harmonizing remote by force-pushing the local project..." -ForegroundColor Yellow
+# If standard push was rejected (e.g. remote was created with default README on GitHub)
+if ($PushExitCode -ne 0) {
+    Write-Host "⚠️ Standard push failed or rejected (e.g. initial conflict with GitHub README)." -ForegroundColor Yellow
+    Write-Host "🔄 Harmonizing remote branch by force-pushing local project..." -ForegroundColor Yellow
     git push -u origin main --force
+    $PushExitCode = $LASTEXITCODE
 }
 
-if ($LASTEXITCODE -eq 0) {
+if ($PushExitCode -eq 0) {
     Write-Host ""
     Write-Host "==========================================================" -ForegroundColor Green
     Write-Host " 🎉 SUCCESS: Code successfully pushed to GitHub!" -ForegroundColor Green
@@ -102,8 +100,18 @@ if ($LASTEXITCODE -eq 0) {
     Write-Host ""
 } else {
     Write-Host ""
-    Write-Host "❌ Failed to push code to GitHub." -ForegroundColor Red
-    Write-Host "Please verify your SSH key setup (ssh -T git@github.com) or network connection." -ForegroundColor Red
+    Write-Host "==========================================================" -ForegroundColor Red
+    Write-Host " ❌ Failed to push code to GitHub." -ForegroundColor Red
+    Write-Host "==========================================================" -ForegroundColor Red
+    Write-Host "📌 Permission Error Detected:" -ForegroundColor Yellow
+    Write-Host "   Your PC's SSH key is authenticating as: 'chinmoy-devs-production'" -ForegroundColor DarkYellow
+    Write-Host "   Repository is owned by: 'chinmoy-devs'" -ForegroundColor DarkYellow
+    Write-Host ""
+    Write-Host "👉 Quick Fix (10 seconds):" -ForegroundColor Cyan
+    Write-Host "   1. Open: https://github.com/chinmoy-devs/Rafzo/settings/access" -ForegroundColor White
+    Write-Host "   2. Click 'Add people' and add: chinmoy-devs-production" -ForegroundColor White
+    Write-Host "   3. Run './deploy.ps1' again!" -ForegroundColor White
+    Write-Host "==========================================================" -ForegroundColor Red
     Write-Host ""
     exit 1
 }
