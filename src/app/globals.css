@@ -131,46 +131,127 @@ html.light .min-h-screen {
   background-color: #ffffff !important;
 }
 
-/* All dark backgrounds convert to crisp clean white/light in light mode, except hero banner & footer */
-html.light .bg-\[\#020d18\]:not(.hero-banner):not(.hero-banner *):not(footer):not(footer *) {
+/* All dark backgrounds convert to crisp clean white/light in light mode, except keep-dark, hero banner & footer */
+html.light .bg-\[\#020d18\]:not(.keep-dark):not(.keep-dark *):not(.hero-banner):not(.hero-banner *):not(footer):not(footer *) {
   background-color: #ffffff !important;
 }
 
-html.light .bg-\[\#041221\] {
-  background-color: #f6f6f6 !important;
+html.light .bg-\[\#041221\]:not(.keep-dark):not(.keep-dark *) {
+  background-color: #ffffff !important;
   border-color: #e2e8f0 !important;
 }
 
-html.light .bg-\[\#071324\] {
-  background-color: #f6f6f6 !important;
+html.light .bg-\[\#071324\]:not(.keep-dark):not(.keep-dark *) {
+  background-color: #f8fafc !important;
   border-color: #e2e8f0 !important;
 }
 
-html.light .bg-\[\#070b14\] {
-  background-color: #f6f6f6 !important;
+html.light .bg-\[\#0a172c\]:not(.keep-dark):not(.keep-dark *) {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
 }
 
-html.light .text-white:not(.hero-banner *):not(button):not(button *):not(.bg-\[\#0582ff\] *):not(.bg-\[\#0258b8\] *):not(.bg-black):not(.bg-black *):not(footer *) {
+html.light .bg-\[\#070b14\]:not(.keep-dark):not(.keep-dark *) {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+html.light .bg-\[\#031d38\]:not(.keep-dark):not(.keep-dark *) {
+  background-color: #eff6ff !important;
+  border-color: #bfdbfe !important;
+}
+
+/* Text color adaptations for Light Mode */
+html.light .text-white:not(.keep-dark):not(.keep-dark *):not(.hero-banner):not(.hero-banner *):not(button.bg-\[\#0582ff\]):not(button.bg-\[\#0582ff\] *):not(.bg-\[\#0582ff\]):not(.bg-\[\#0582ff\] *):not(.bg-\[\#0258b8\]):not(.bg-\[\#0258b8\] *):not(.bg-\[\#0066FF\]):not(.bg-\[\#0066FF\] *):not(.bg-black):not(.bg-black *):not(footer *) {
   color: #0f172a !important;
 }
 
-html.light .border-slate-800,
-html.light .border-slate-700 {
+/* Secondary / muted text in Light Mode -> boost contrast against light backgrounds */
+html.light .text-slate-100:not(.keep-dark *):not(.hero-banner *):not(footer *) {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-200:not(.keep-dark *):not(.hero-banner *):not(footer *) {
+  color: #334155 !important;
+}
+
+html.light .text-slate-300:not(.keep-dark *):not(.hero-banner *):not(footer *) {
+  color: #475569 !important;
+}
+
+html.light .text-slate-400:not(.keep-dark *):not(.hero-banner *):not(footer *) {
+  color: #64748b !important;
+}
+
+/* Border adaptations in Light Mode */
+html.light .border-slate-800:not(.keep-dark):not(.keep-dark *),
+html.light .border-slate-700:not(.keep-dark):not(.keep-dark *),
+html.light .border-blue-900\/40:not(.keep-dark):not(.keep-dark *),
+html.light .border-blue-900\/50:not(.keep-dark):not(.keep-dark *),
+html.light .border-blue-950\/40:not(.keep-dark):not(.keep-dark *) {
   border-color: #e2e8f0 !important;
 }
 
-html.light .border-\[\#449df6\]\/30,
-html.light .border-\[\#449df6\]\/40 {
+html.light .border-\[\#449df6\]\/30:not(.keep-dark):not(.keep-dark *),
+html.light .border-\[\#449df6\]\/40:not(.keep-dark):not(.keep-dark *) {
   border-color: rgba(68, 157, 246, 0.25) !important;
 }
 
-/* Hero Section Banner retains its deep cyber backdrop with imgImage68 as in Figma */
+/* ======================================================== */
+/* KEEP-DARK UTILITY: preserves dark theme & white/gold text */
+/* ======================================================== */
+.keep-dark {
+  color: #ffffff !important;
+}
+
+.keep-dark h1,
+.keep-dark h2,
+.keep-dark h3,
+.keep-dark h4,
+.keep-dark p,
+.keep-dark span:not(.keep-dark-dark-text *):not(.bg-white *) {
+  color: #ffffff !important;
+}
+
+.keep-dark .text-\[\#ffd220\] {
+  color: #ffd220 !important;
+}
+
+.keep-dark .text-\[\#0582ff\],
+.keep-dark .text-cyan-400 {
+  color: #3e9bf8 !important;
+}
+
+.keep-dark .text-slate-300,
+.keep-dark .text-slate-400,
+.keep-dark .text-slate-200 {
+  color: #cbd5e1 !important;
+}
+
+.keep-dark .bg-white,
+.keep-dark .bg-white * {
+  color: #0f172a !important;
+}
+
+.keep-dark .bg-white .text-rose-600 {
+  color: #e11d48 !important;
+}
+
+.keep-dark .bg-white .text-\[\#929191\] {
+  color: #64748b !important;
+}
+
+/* ======================================================== */
+/* HERO BANNER STYLING: retains deep cyber aesthetic       */
+/* ======================================================== */
 .hero-banner {
   background-color: #020d18 !important;
   color: #ffffff !important;
 }
 
-.hero-banner * {
+.hero-banner h1,
+.hero-banner p:not(.eco-card *),
+.hero-banner span:not(.eco-card *):not(.eco-card):not(.cta-btn *):not(.cta-btn) {
   color: #ffffff !important;
 }
 
@@ -183,9 +264,18 @@ html.light .border-\[\#449df6\]\/40 {
   color: #cbd5e1 !important;
 }
 
+.hero-banner .eco-card,
+.hero-banner .eco-card * {
+  color: #0f172a !important;
+}
+
+.hero-banner .eco-card .text-\[\#95999d\] {
+  color: #64748b !important;
+}
+
 /* Footer Card styling in Light Mode */
 html.light footer {
-  background-color: #020d18 !important; /* Footer stays dark cyber background with floating white card as designed in Figma */
+  background-color: #020d18 !important; /* Footer stays dark cyber background with floating card as designed in Figma */
 }
 
 /* Custom glow and scrollbars */

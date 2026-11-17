@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -180,7 +180,7 @@ function toProduct(data: ProductData, selectedImage: string): Product {
   };
 }
 
-export default function ProductDetailPage() {
+function ProductDetailContent() {
   const params = useParams();
   const slug = (params?.slug as string) || 'airpods-pro-2nd-gen';
   const product = getProductBySlug(slug);
@@ -219,7 +219,7 @@ export default function ProductDetailPage() {
           {/* Left: Gallery Column */}
           <div className="space-y-4">
             {/* Main Stage Image */}
-            <div className="relative w-full h-[400px] sm:h-[480px] bg-[#041221] rounded-2xl border border-[#449df6]/30 overflow-hidden p-8 flex items-center justify-center shadow-xl">
+            <div className="relative w-full h-[400px] sm:h-[480px] bg-slate-50 dark:bg-[#041221] rounded-2xl border border-slate-200 dark:border-[#449df6]/30 overflow-hidden p-8 flex items-center justify-center shadow-sm dark:shadow-xl">
               <span className="absolute top-4 left-4 z-10 px-3 py-1 rounded-full text-xs font-bold bg-[#0582ff] text-white shadow-[0_0_12px_rgba(5,130,255,0.4)]">
                 {product.badge}
               </span>
@@ -240,10 +240,10 @@ export default function ProductDetailPage() {
                 <button
                   key={idx}
                   onClick={() => setSelectedImage(img)}
-                  className={`relative w-20 h-20 rounded-xl bg-[#041221] border p-2 shrink-0 transition-all cursor-pointer ${
+                  className={`relative w-20 h-20 rounded-xl bg-slate-50 dark:bg-[#041221] border p-2 shrink-0 transition-all cursor-pointer ${
                     selectedImage === img
                       ? 'border-[#0582ff] ring-2 ring-[#0582ff]/50'
-                      : 'border-slate-800 hover:border-slate-700'
+                      : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <Image
@@ -263,7 +263,7 @@ export default function ProductDetailPage() {
               <span className="text-xs font-semibold text-[#0582ff] uppercase tracking-wider">
                 {product.category}
               </span>
-              <h1 className="text-2xl sm:text-4xl font-bold text-white mt-1">
+              <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-1">
                 {product.name}
               </h1>
 
@@ -279,24 +279,24 @@ export default function ProductDetailPage() {
                     />
                   ))}
                 </div>
-                <span className="text-sm font-semibold text-white">
+                <span className="text-sm font-semibold text-slate-900 dark:text-white">
                   {product.rating}
                 </span>
-                <span className="text-sm text-slate-400">
+                <span className="text-sm text-slate-500 dark:text-slate-400">
                   ({product.reviewsCount} verified reviews)
                 </span>
               </div>
             </div>
 
             {/* Price Row */}
-            <div className="flex items-baseline gap-4 py-3 border-y border-slate-800">
-              <span className="text-3xl sm:text-4xl font-extrabold text-white">
+            <div className="flex items-baseline gap-4 py-3 border-y border-slate-200 dark:border-slate-800">
+              <span className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">
                 ${product.price.toFixed(2)}
               </span>
-              <span className="text-base text-slate-500 line-through">
+              <span className="text-base text-slate-400 dark:text-slate-500 line-through">
                 ${product.originalPrice.toFixed(2)}
               </span>
-              <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30">
+              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30">
                 Save ${(product.originalPrice - product.price).toFixed(2)} (
                 {Math.round(
                   ((product.originalPrice - product.price) / product.originalPrice) * 100
@@ -305,14 +305,14 @@ export default function ProductDetailPage() {
               </span>
             </div>
 
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
               {product.description}
             </p>
 
             {/* Color Variant Picker */}
             <div className="space-y-3">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Color: <span className="text-white font-medium">{selectedColor}</span>
+              <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Color: <span className="text-slate-900 dark:text-white font-medium">{selectedColor}</span>
               </label>
               <div className="flex items-center gap-3">
                 {product.colors.map((color) => {
@@ -323,12 +323,12 @@ export default function ProductDetailPage() {
                       onClick={() => setSelectedColor(color.name)}
                       className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
                         isSelected
-                          ? 'border-[#0582ff] bg-[#0582ff]/20 text-[#0582ff]'
-                          : 'border-slate-800 bg-[#041221] text-slate-300 hover:border-slate-700'
+                          ? 'border-[#0582ff] bg-[#0582ff]/10 dark:bg-[#0582ff]/20 text-[#0582ff] font-semibold'
+                          : 'border-slate-300 dark:border-slate-800 bg-white dark:bg-[#041221] text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-700'
                       }`}
                     >
                       <span
-                        className="w-3.5 h-3.5 rounded-full border border-slate-600"
+                        className="w-3.5 h-3.5 rounded-full border border-slate-300 dark:border-slate-600"
                         style={{ backgroundColor: color.hex }}
                       />
                       <span>{color.name}</span>
@@ -341,22 +341,22 @@ export default function ProductDetailPage() {
             {/* Quantity Stepper & Buttons */}
             <div className="space-y-4 pt-2">
               <div className="flex items-center gap-4">
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   Quantity:
                 </label>
-                <div className="flex items-center bg-[#041221] border border-slate-700 rounded-xl overflow-hidden">
+                <div className="flex items-center bg-slate-100 dark:bg-[#041221] border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="p-2.5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                    className="p-2.5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="w-12 text-center text-sm font-semibold text-white">
+                  <span className="w-12 text-center text-sm font-semibold text-slate-900 dark:text-white">
                     {quantity}
                   </span>
                   <button
                     onClick={() => setQuantity(quantity + 1)}
-                    className="p-2.5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                    className="p-2.5 hover:bg-slate-200 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -386,7 +386,7 @@ export default function ProductDetailPage() {
                   className={`p-3.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-center ${
                     isInWishlist(product.id)
                       ? 'border-rose-500 bg-rose-500/10 text-rose-500'
-                      : 'border-slate-800 bg-[#041221] text-slate-300 hover:text-white hover:border-slate-700'
+                      : 'border-slate-300 dark:border-slate-800 bg-white dark:bg-[#041221] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-700'
                   }`}
                   title="Add to Wishlist"
                 >
@@ -398,22 +398,22 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Value Props / Trust Badges */}
-            <div className="grid grid-cols-3 gap-3 pt-6 border-t border-slate-800 text-center">
-              <div className="p-3 bg-[#041221] rounded-xl border border-slate-800/80">
+            <div className="grid grid-cols-3 gap-3 pt-6 border-t border-slate-200 dark:border-slate-800 text-center">
+              <div className="p-3 bg-slate-50 dark:bg-[#041221] rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm">
                 <Truck className="w-5 h-5 text-[#0582ff] mx-auto mb-1.5" />
-                <span className="text-[11px] font-semibold text-slate-300 block">
+                <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
                   Free Express Delivery
                 </span>
               </div>
-              <div className="p-3 bg-[#041221] rounded-xl border border-slate-800/80">
+              <div className="p-3 bg-slate-50 dark:bg-[#041221] rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm">
                 <ShieldCheck className="w-5 h-5 text-[#0582ff] mx-auto mb-1.5" />
-                <span className="text-[11px] font-semibold text-slate-300 block">
+                <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
                   1-Year Official Warranty
                 </span>
               </div>
-              <div className="p-3 bg-[#041221] rounded-xl border border-slate-800/80">
+              <div className="p-3 bg-slate-50 dark:bg-[#041221] rounded-xl border border-slate-200 dark:border-slate-800/80 shadow-sm">
                 <RotateCcw className="w-5 h-5 text-[#0582ff] mx-auto mb-1.5" />
-                <span className="text-[11px] font-semibold text-slate-300 block">
+                <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 block">
                   30-Day Hassle Returns
                 </span>
               </div>
@@ -422,15 +422,15 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Tabbed Info Section (Overview, Specifications, Reviews) */}
-        <section className="bg-[#041221] rounded-2xl border border-[#449df6]/30 overflow-hidden shadow-xl">
+        <section className="bg-white dark:bg-[#041221] rounded-2xl border border-slate-200 dark:border-[#449df6]/30 overflow-hidden shadow-sm dark:shadow-xl">
           {/* Tab Navigation */}
-          <div className="flex border-b border-slate-800">
+          <div className="flex border-b border-slate-200 dark:border-slate-800">
             <button
               onClick={() => setActiveTab('overview')}
               className={`px-8 py-4 text-sm font-semibold transition-all cursor-pointer border-b-2 ${
                 activeTab === 'overview'
                   ? 'border-[#0582ff] text-[#0582ff] bg-[#0582ff]/5'
-                  : 'border-transparent text-slate-400 hover:text-white'
+                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Overview
@@ -440,7 +440,7 @@ export default function ProductDetailPage() {
               className={`px-8 py-4 text-sm font-semibold transition-all cursor-pointer border-b-2 ${
                 activeTab === 'specs'
                   ? 'border-[#0582ff] text-[#0582ff] bg-[#0582ff]/5'
-                  : 'border-transparent text-slate-400 hover:text-white'
+                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Specifications
@@ -450,7 +450,7 @@ export default function ProductDetailPage() {
               className={`px-8 py-4 text-sm font-semibold transition-all cursor-pointer border-b-2 ${
                 activeTab === 'reviews'
                   ? 'border-[#0582ff] text-[#0582ff] bg-[#0582ff]/5'
-                  : 'border-transparent text-slate-400 hover:text-white'
+                  : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
               Reviews ({product.reviewsCount})
@@ -461,17 +461,17 @@ export default function ProductDetailPage() {
           <div className="p-8 sm:p-12">
             {activeTab === 'overview' && (
               <div className="space-y-6 max-w-4xl">
-                <h3 className="text-2xl font-bold text-white">Sound Like Never Before</h3>
-                <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Sound Like Never Before</h3>
+                <p className="text-slate-700 dark:text-slate-300 leading-relaxed text-sm sm:text-base">
                   The {product.name} deliver an immersive acoustic experience powered by cutting-edge digital signal processing. Engineered to adapt seamlessly to your ear anatomy and ambient noise environments in real time.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
                   {product.features.map((feature, idx) => (
-                    <div key={idx} className="flex items-start gap-3 p-4 bg-[#020d18] rounded-xl border border-slate-800">
+                    <div key={idx} className="flex items-start gap-3 p-4 bg-slate-50 dark:bg-[#020d18] rounded-xl border border-slate-200 dark:border-slate-800">
                       <div className="w-5 h-5 rounded-full bg-[#0582ff]/20 text-[#0582ff] flex items-center justify-center shrink-0 mt-0.5">
                         <Check className="w-3.5 h-3.5" />
                       </div>
-                      <span className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
+                      <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
                         {feature}
                       </span>
                     </div>
@@ -482,12 +482,12 @@ export default function ProductDetailPage() {
 
             {activeTab === 'specs' && (
               <div className="max-w-3xl">
-                <h3 className="text-2xl font-bold text-white mb-6">Technical Specifications</h3>
-                <div className="divide-y divide-slate-800 border border-slate-800 rounded-xl overflow-hidden bg-[#020d18]">
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">Technical Specifications</h3>
+                <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-slate-50 dark:bg-[#020d18]">
                   {product.specs.map((item, idx) => (
                     <div key={idx} className="grid grid-cols-1 sm:grid-cols-3 p-4 text-sm">
-                      <span className="font-semibold text-slate-400">{item.label}</span>
-                      <span className="sm:col-span-2 text-white font-normal mt-1 sm:mt-0">
+                      <span className="font-semibold text-slate-600 dark:text-slate-400">{item.label}</span>
+                      <span className="sm:col-span-2 text-slate-900 dark:text-white font-normal mt-1 sm:mt-0">
                         {item.value}
                       </span>
                     </div>
@@ -498,9 +498,9 @@ export default function ProductDetailPage() {
 
             {activeTab === 'reviews' && (
               <div className="space-y-8 max-w-4xl">
-                <div className="flex flex-col sm:flex-row items-center gap-8 p-6 bg-[#020d18] rounded-2xl border border-slate-800">
+                <div className="flex flex-col sm:flex-row items-center gap-8 p-6 bg-slate-50 dark:bg-[#020d18] rounded-2xl border border-slate-200 dark:border-slate-800">
                   <div className="text-center sm:text-left shrink-0">
-                    <span className="text-5xl font-extrabold text-white block">
+                    <span className="text-5xl font-extrabold text-slate-900 dark:text-white block">
                       {product.rating}
                     </span>
                     <div className="flex items-center gap-1 text-amber-400 my-2 justify-center sm:justify-start">
@@ -508,12 +508,12 @@ export default function ProductDetailPage() {
                         <Star key={i} className="w-4 h-4 fill-current" />
                       ))}
                     </div>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
                       Based on {product.reviewsCount} customer ratings
                     </span>
                   </div>
 
-                  <div className="flex-1 w-full space-y-2 border-t sm:border-t-0 sm:border-l border-slate-800 pt-4 sm:pt-0 sm:pl-8">
+                  <div className="flex-1 w-full space-y-2 border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-slate-800 pt-4 sm:pt-0 sm:pl-8">
                     {[
                       { stars: 5, pct: 84 },
                       { stars: 4, pct: 12 },
@@ -521,9 +521,9 @@ export default function ProductDetailPage() {
                       { stars: 2, pct: 1 },
                       { stars: 1, pct: 0 },
                     ].map((row) => (
-                      <div key={row.stars} className="flex items-center gap-3 text-xs text-slate-400">
+                      <div key={row.stars} className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
                         <span className="w-6">{row.stars} ★</span>
-                        <div className="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div className="flex-1 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-[#0582ff] rounded-full"
                             style={{ width: `${row.pct}%` }}
@@ -539,11 +539,11 @@ export default function ProductDetailPage() {
                   {product.reviews.map((rev, idx) => (
                     <div
                       key={idx}
-                      className="p-6 bg-[#020d18] rounded-xl border border-slate-800 space-y-3"
+                      className="p-6 bg-slate-50 dark:bg-[#020d18] rounded-xl border border-slate-200 dark:border-slate-800 space-y-3"
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <h5 className="font-semibold text-white text-sm">{rev.author}</h5>
+                          <h5 className="font-semibold text-slate-900 dark:text-white text-sm">{rev.author}</h5>
                           <span className="text-xs text-slate-500">{rev.date}</span>
                         </div>
                         <div className="flex items-center gap-1 text-amber-400">
@@ -552,7 +552,7 @@ export default function ProductDetailPage() {
                           ))}
                         </div>
                       </div>
-                      <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
+                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
                         “{rev.comment}”
                       </p>
                     </div>
@@ -566,5 +566,13 @@ export default function ProductDetailPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function ProductDetailPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white dark:bg-[#020d18]" />}>
+      <ProductDetailContent />
+    </Suspense>
   );
 }

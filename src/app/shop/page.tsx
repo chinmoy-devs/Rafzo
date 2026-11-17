@@ -56,7 +56,7 @@ const GRID_PRODUCTS: ShopProduct[] = [
     name: 'Headphones',
     category: 'Headphones',
     price: 129,
-    badge: 'Tranding',
+    badge: 'Trending',
     badgePosition: 'top-right',
     badgeStyle: 'trending',
     image: '/assets/figma/imgMagnificSleekBlackHeadphones88051.png',
@@ -85,7 +85,7 @@ const GRID_PRODUCTS: ShopProduct[] = [
     name: 'Headphones',
     category: 'Headphones',
     price: 129,
-    badge: 'Tranding',
+    badge: 'Trending',
     badgePosition: 'top-right',
     badgeStyle: 'trending',
     image: '/assets/figma/imgMagnificSleekBlackHeadphones88051.png',
@@ -114,7 +114,7 @@ const GRID_PRODUCTS: ShopProduct[] = [
     name: 'Headphones',
     category: 'Headphones',
     price: 129,
-    badge: 'Tranding',
+    badge: 'Trending',
     badgePosition: 'top-right',
     badgeStyle: 'trending',
     image: '/assets/figma/imgMagnificSleekBlackHeadphones88051.png',
@@ -321,13 +321,13 @@ export default function ShopPage() {
 
               <div className="space-y-3 text-sm">
                 {/* In Stock */}
-                <label className="flex items-center gap-3 text-slate-300 hover:text-white cursor-pointer select-none">
+                <label className="flex items-center gap-3 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none">
                   <div
                     onClick={() => setInStockChecked(!inStockChecked)}
                     className={`w-5 h-5 rounded-[4px] border flex items-center justify-center transition-colors ${
                       inStockChecked
                         ? 'border-[#0582ff] bg-[#0582ff]'
-                        : 'border-slate-600 bg-[#020d18]'
+                        : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-[#020d18]'
                     }`}
                   >
                     {inStockChecked && <Check className="w-3.5 h-3.5 text-white" />}
@@ -336,13 +336,13 @@ export default function ShopPage() {
                 </label>
 
                 {/* Out Of Stock (checked in Figma screenshot) */}
-                <label className="flex items-center gap-3 text-slate-300 hover:text-white cursor-pointer select-none">
+                <label className="flex items-center gap-3 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none">
                   <div
                     onClick={() => setOutOfStockChecked(!outOfStockChecked)}
                     className={`w-5 h-5 rounded-[4px] border flex items-center justify-center transition-colors ${
                       outOfStockChecked
                         ? 'border-[#0582ff] bg-[#0582ff]'
-                        : 'border-slate-600 bg-[#020d18]'
+                        : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-[#020d18]'
                     }`}
                   >
                     {outOfStockChecked && <Check className="w-3.5 h-3.5 text-white" />}
@@ -352,7 +352,7 @@ export default function ShopPage() {
               </div>
             </div>
 
-            <div className="h-px bg-slate-800" />
+            <div className="h-px bg-slate-200 dark:bg-slate-800" />
 
             {/* 2. Category */}
             <div className="space-y-4">
@@ -373,13 +373,13 @@ export default function ShopPage() {
                     <label
                       key={cat.name}
                       onClick={() => handleToggleCategory(cat.name)}
-                      className="flex items-center gap-3 text-slate-300 hover:text-white cursor-pointer select-none"
+                      className="flex items-center gap-3 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none"
                     >
                       <div
                         className={`w-5 h-5 rounded-[4px] border flex items-center justify-center transition-colors ${
                           isChecked
                             ? 'border-[#0582ff] bg-[#0582ff]'
-                            : 'border-slate-600 bg-[#020d18]'
+                            : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-[#020d18]'
                         }`}
                       >
                         {isChecked && <Check className="w-3.5 h-3.5 text-white" />}
@@ -393,7 +393,7 @@ export default function ShopPage() {
               </div>
             </div>
 
-            <div className="h-px bg-slate-800" />
+            <div className="h-px bg-slate-200 dark:bg-slate-800" />
 
             {/* 3. Colour */}
             <div className="space-y-4">
@@ -416,12 +416,12 @@ export default function ShopPage() {
                       onClick={() => setSelectedColour(isSelected ? '' : col.name)}
                       className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium border transition-all cursor-pointer ${
                         isSelected
-                          ? 'border-[#0582ff] bg-[#0582ff]/20 text-white'
-                          : 'border-slate-700 bg-[#020d18] text-slate-300 hover:border-slate-600'
+                          ? 'border-[#0582ff] bg-[#0582ff]/20 text-[#0582ff] dark:text-white font-semibold'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-[#020d18] text-slate-700 dark:text-slate-300 hover:border-slate-400 dark:hover:border-slate-600'
                       }`}
                     >
                       <span
-                        className="w-3 h-3 rounded-full border border-slate-700 shrink-0"
+                        className="w-3 h-3 rounded-full border border-slate-300 dark:border-slate-700 shrink-0"
                         style={{ backgroundColor: col.hex }}
                       />
                       <span>
@@ -433,7 +433,7 @@ export default function ShopPage() {
               </div>
             </div>
 
-            <div className="h-px bg-slate-800" />
+            <div className="h-px bg-slate-200 dark:bg-slate-800" />
 
             {/* 4. Size */}
             <div className="space-y-4">
@@ -479,14 +479,14 @@ export default function ShopPage() {
                   className="flex flex-col justify-between space-y-4 group"
                 >
                   {/* Card Image Box with Blue Flare Background from Figma */}
-                  <div className="relative w-full h-[320px] sm:h-[347px] rounded-[14px] border border-[#449df6]/60 overflow-hidden bg-[#031326] p-6 flex items-center justify-center shadow-lg group-hover:border-[#0582ff] transition-all duration-300">
+                  <div className="relative w-full h-[320px] sm:h-[347px] rounded-[14px] border border-slate-200 dark:border-[#449df6]/60 overflow-hidden bg-slate-50 dark:bg-[#031326] p-6 flex items-center justify-center shadow-sm dark:shadow-lg group-hover:border-[#0582ff] transition-all duration-300">
                     {/* Background flare image from Figma: imgRectangle889.png */}
                     <div className="absolute inset-0 pointer-events-none select-none">
                       <Image
                         src="/assets/figma/imgRectangle889.png"
                         alt="Background Flare"
                         fill
-                        className="object-cover opacity-90 group-hover:scale-105 transition-transform duration-700"
+                        className="object-cover opacity-0 dark:opacity-90 group-hover:scale-105 transition-transform duration-700"
                       />
                     </div>
 
@@ -498,7 +498,7 @@ export default function ShopPage() {
                     )}
 
                     {prod.badge && prod.badgePosition === 'top-right' && (
-                      <span className="absolute top-4 right-4 z-10 px-3.5 py-1 rounded-full bg-[#020d18]/90 border border-slate-600/80 text-white text-xs font-medium tracking-wide shadow-md backdrop-blur-sm">
+                      <span className="absolute top-4 right-4 z-10 px-3.5 py-1 rounded-full bg-white dark:bg-[#020d18]/90 border border-slate-300 dark:border-slate-600/80 text-slate-900 dark:text-white text-xs font-medium tracking-wide shadow-md backdrop-blur-sm">
                         {prod.badge}
                       </span>
                     )}
@@ -527,7 +527,7 @@ export default function ShopPage() {
                   {/* Add to Cart Button: Full Width Pill with Plus Circle Icon */}
                   <button
                     onClick={() => handleAddToCart(prod)}
-                    className="w-full py-3 px-5 rounded-full border border-slate-300 dark:border-slate-700/80 hover:border-[#0582ff] bg-[#f9f9f9] dark:bg-[#041221] hover:bg-[#0582ff] text-slate-900 dark:text-white hover:text-white font-medium text-sm flex items-center justify-center gap-3 transition-all cursor-pointer shadow-sm active:scale-95 group/btn"
+                    className="w-full py-3 px-5 rounded-full border border-slate-300 dark:border-slate-700/80 hover:border-[#0582ff] bg-white dark:bg-[#041221] hover:bg-[#0582ff] text-slate-900 dark:text-white hover:text-white font-medium text-sm flex items-center justify-center gap-3 transition-all cursor-pointer shadow-sm active:scale-95 group/btn"
                   >
                     {addedIds[prod.id] ? (
                       <>
@@ -542,6 +542,7 @@ export default function ShopPage() {
                             alt="Add"
                             width={20}
                             height={20}
+                            className="dark:invert-0 invert group-hover/btn:invert-0"
                           />
                         </div>
                         <span>Add to Cart</span>
@@ -557,10 +558,10 @@ export default function ShopPage() {
         {/* ======================================================== */}
         {/* BOTTOM SECTION: "Selline Product" from Figma 97:537       */}
         {/* ======================================================== */}
-        <section className="space-y-8 pt-8 border-t border-slate-800">
+        <section className="space-y-8 pt-8 border-t border-slate-200 dark:border-slate-800">
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-stretch">
             {/* Left Bento: Mega Sale 70% Banner */}
-            <div className="relative rounded-[16px] overflow-hidden bg-gradient-to-b from-[#031326] to-[#020d18] border border-[#449df6]/40 p-6 flex flex-col justify-between min-h-[380px] shadow-xl">
+            <div className="keep-dark relative rounded-[16px] overflow-hidden bg-[#020d18] bg-gradient-to-b from-[#031326] to-[#020d18] border border-[#449df6]/40 p-6 flex flex-col justify-between min-h-[380px] shadow-xl">
               <div className="absolute inset-0 opacity-40">
                 <Image
                   src="/assets/figma/imgImage63.png"
@@ -598,7 +599,7 @@ export default function ShopPage() {
             </div>
 
             {/* Right Bento: Explore Best Selling Product Banner */}
-            <div className="lg:col-span-3 relative rounded-[16px] overflow-hidden border border-[#449df6]/50 bg-[#031326] p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-8 shadow-xl">
+            <div className="keep-dark lg:col-span-3 relative rounded-[16px] overflow-hidden border border-[#449df6]/50 bg-[#020d18] p-8 sm:p-10 flex flex-col sm:flex-row items-center justify-between gap-8 shadow-xl">
               <div className="absolute inset-0 opacity-60">
                 <Image
                   src="/assets/figma/imgRectangle889.png"
@@ -642,9 +643,9 @@ export default function ShopPage() {
             {BEST_SELLING_ROW.map((item) => (
               <div
                 key={item.id}
-                className="bg-[#041221] rounded-[16px] border border-slate-800 p-5 flex flex-col justify-between space-y-4 hover:border-[#0582ff] transition-all shadow-lg group"
+                className="bg-white dark:bg-[#041221] rounded-[16px] border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between space-y-4 hover:border-[#0582ff] transition-all shadow-sm dark:shadow-lg group"
               >
-                <div className="relative w-full h-[200px] rounded-xl bg-[#020d18] border border-slate-800/80 p-4 flex items-center justify-center overflow-hidden">
+                <div className="relative w-full h-[200px] rounded-xl bg-slate-100 dark:bg-[#020d18] border border-slate-200 dark:border-slate-800/80 p-4 flex items-center justify-center overflow-hidden">
                   <Image
                     src={item.image}
                     alt={item.name}
@@ -657,7 +658,7 @@ export default function ShopPage() {
                   <span className="text-[11px] font-semibold text-[#0582ff] uppercase tracking-wider">
                     {item.category}
                   </span>
-                  <h4 className="font-bold text-white text-base">{item.name}</h4>
+                  <h4 className="font-bold text-slate-900 dark:text-white text-base">{item.name}</h4>
 
                   {/* Rating Stars */}
                   <div className="flex items-center gap-1.5 pt-1">
@@ -666,13 +667,13 @@ export default function ShopPage() {
                         <Star key={i} className="w-3.5 h-3.5 fill-current" />
                       ))}
                     </div>
-                    <span className="text-xs text-slate-400">({item.reviewsCount})</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">({item.reviewsCount})</span>
                   </div>
 
                   {/* Price */}
                   <div className="flex items-baseline gap-2 pt-2">
-                    <span className="text-lg font-bold text-white">${item.price}</span>
-                    <span className="text-xs text-slate-500 line-through">
+                    <span className="text-lg font-bold text-slate-900 dark:text-white">${item.price}</span>
+                    <span className="text-xs text-slate-400 dark:text-slate-500 line-through">
                       ${item.originalPrice}
                     </span>
                   </div>
@@ -688,7 +689,7 @@ export default function ShopPage() {
                       image: item.image,
                     })
                   }
-                  className="w-full py-2.5 rounded-full border border-slate-700 hover:border-[#0582ff] hover:bg-[#0582ff] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full py-2.5 rounded-full border border-slate-300 dark:border-slate-700 hover:border-[#0582ff] bg-white dark:bg-transparent hover:bg-[#0582ff] text-slate-800 dark:text-white hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm"
                 >
                   <PlusCircle className="w-4 h-4" />
                   <span>Add to Cart</span>

@@ -153,7 +153,7 @@ export default function DiscountPage() {
 
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-[84px] py-12 sm:py-16 space-y-16">
         {/* Giant Flash Sale Banner from Figma 98:1646 */}
-        <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#031326] via-[#042042] to-[#020d18] border border-[#0582ff]/50 p-8 sm:p-14 shadow-[0_0_50px_rgba(5,130,255,0.2)]">
+        <div className="keep-dark relative rounded-3xl overflow-hidden bg-gradient-to-r from-[#031326] via-[#042042] to-[#020d18] border border-[#0582ff]/50 p-8 sm:p-14 shadow-[0_0_50px_rgba(5,130,255,0.2)]">
           <div className="absolute top-0 right-0 w-96 h-96 bg-[#0582ff]/20 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 max-w-2xl space-y-6">
@@ -199,29 +199,29 @@ export default function DiscountPage() {
         <div className="space-y-6">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-[#0582ff]" />
-            <h3 className="text-xl font-bold text-white">Exclusive Promo Vouchers</h3>
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Exclusive Promo Vouchers</h3>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {COUPONS.map((coupon) => (
               <div
                 key={coupon.code}
-                className="bg-[#041221] rounded-2xl border border-[#449df6]/30 p-6 flex flex-col justify-between space-y-4 shadow-xl hover:border-[#0582ff] transition-all"
+                className="bg-white dark:bg-[#041221] rounded-2xl border border-slate-200 dark:border-[#449df6]/30 p-6 flex flex-col justify-between space-y-4 shadow-sm dark:shadow-xl hover:border-[#0582ff] transition-all"
               >
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-2xl font-extrabold text-[#0582ff]">
                       {coupon.discount}
                     </span>
-                    <span className="text-xs text-slate-400">Min spend {coupon.minSpend}</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">Min spend {coupon.minSpend}</span>
                   </div>
-                  <p className="text-xs sm:text-sm text-slate-300 mt-2 font-normal">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-2 font-normal">
                     {coupon.desc}
                   </p>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-800">
-                  <span className="font-mono text-sm font-bold tracking-widest text-white bg-[#020d18] px-3 py-1.5 rounded-lg border border-slate-700">
+                <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                  <span className="font-mono text-sm font-bold tracking-widest text-slate-900 dark:text-white bg-slate-100 dark:bg-[#020d18] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
                     {coupon.code}
                   </span>
                   <button
@@ -249,7 +249,7 @@ export default function DiscountPage() {
         {/* Discount Deals Grid */}
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold text-white">Flash Deal Products</h3>
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white">Flash Deal Products</h3>
             <Link
               href="/shop"
               className="text-xs sm:text-sm text-[#0582ff] hover:underline font-semibold flex items-center gap-1"
@@ -263,10 +263,10 @@ export default function DiscountPage() {
             {DEALS.map((deal) => (
               <div
                 key={deal.id}
-                className="bg-[#041221] rounded-2xl border border-[#449df6]/30 overflow-hidden flex flex-col justify-between hover:border-[#0582ff] transition-all duration-300 shadow-xl group hover:shadow-[0_0_25px_rgba(5,130,255,0.2)]"
+                className="bg-white dark:bg-[#041221] rounded-2xl border border-slate-200 dark:border-[#449df6]/30 overflow-hidden flex flex-col justify-between hover:border-[#0582ff] transition-all duration-300 shadow-sm dark:shadow-xl group hover:shadow-[0_0_25px_rgba(5,130,255,0.2)]"
               >
                 {/* Image Stage */}
-                <div className="relative w-full h-[240px] bg-gradient-to-b from-[#07172c] to-[#041221] p-4 flex items-center justify-center">
+                <div className="relative w-full h-[240px] bg-slate-50 dark:bg-gradient-to-b dark:from-[#07172c] dark:to-[#041221] p-4 flex items-center justify-center">
                   <span className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md text-xs font-extrabold bg-rose-500 text-white shadow-md">
                     -{deal.discountPct}% OFF
                   </span>
@@ -287,22 +287,22 @@ export default function DiscountPage() {
                     <span className="text-[11px] font-semibold text-[#0582ff] uppercase tracking-wider">
                       {deal.category}
                     </span>
-                    <h4 className="font-bold text-white text-base line-clamp-1">
+                    <h4 className="font-bold text-slate-900 dark:text-white text-base line-clamp-1">
                       {deal.name}
                     </h4>
-                    <div className="flex items-center gap-1 text-amber-400 text-xs font-semibold">
+                    <div className="flex items-center gap-1 text-amber-500 dark:text-amber-400 text-xs font-semibold">
                       <Star className="w-3.5 h-3.5 fill-current" />
                       <span>{deal.rating}</span>
-                      <span className="text-slate-500">({deal.soldCount} claimed)</span>
+                      <span className="text-slate-400 dark:text-slate-500">({deal.soldCount} claimed)</span>
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
+                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                     <div>
-                      <span className="text-lg font-bold text-white">
+                      <span className="text-lg font-bold text-slate-900 dark:text-white">
                         ${deal.salePrice.toFixed(2)}
                       </span>
-                      <span className="text-xs text-slate-500 line-through ml-2">
+                      <span className="text-xs text-slate-400 dark:text-slate-500 line-through ml-2">
                         ${deal.originalPrice.toFixed(2)}
                       </span>
                     </div>

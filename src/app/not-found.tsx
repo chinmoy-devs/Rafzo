@@ -1,63 +1,52 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { ArrowLeft, Home, Search, Compass } from 'lucide-react';
+import { Animated404 } from '@/components/common/Animated404';
 
 export default function NotFound() {
+  const router = useRouter();
+
+  const handleGoBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push('/');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white dark:bg-[#020d18] text-slate-900 dark:text-white flex flex-col justify-between transition-colors duration-200">
-      <Header />
+      <Header activeNav="home" />
 
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-6 py-16 sm:py-24 flex flex-col items-center justify-center text-center">
-        {/* 404 Illustration from Figma 98:1549 */}
-        <div className="relative w-full max-w-md h-[220px] sm:h-[300px] flex items-center justify-center mb-8">
-          <div className="absolute inset-0 bg-[#0582ff]/10 rounded-full blur-3xl pointer-events-none" />
+      {/* Main Centered Frame matching Figma 98:1549 / Frame 2085664814 (1200 x 872) */}
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-[84px] py-10 sm:py-14 flex items-center justify-center">
+        <div className="w-full max-w-[1200px] min-h-[580px] sm:min-h-[700px] lg:min-h-[780px] bg-[#f8fafc] dark:bg-[#041221] border border-slate-200/80 dark:border-[#449df6]/30 rounded-[24px] sm:rounded-[32px] p-8 sm:p-14 lg:p-20 flex flex-col items-center justify-center text-center shadow-sm dark:shadow-2xl transition-colors">
+          {/* 1. Official 3D Isometric 404 Illustration with Blue Wave Ribbon & Cool Periodic/Interactive Animations */}
+          <Animated404 />
 
-          {/* Large stylized 404 display */}
-          <div className="relative flex items-center justify-center gap-4 select-none">
-            <span className="text-8xl sm:text-9xl font-black tracking-tighter text-[#0582ff] drop-shadow-[0_0_35px_rgba(5,130,255,0.6)]">
-              4
-            </span>
-            <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-dashed border-[#449df6] flex items-center justify-center animate-spin-slow">
-              <Compass className="w-12 h-12 sm:w-16 sm:h-16 text-[#0582ff]" />
-            </div>
-            <span className="text-8xl sm:text-9xl font-black tracking-tighter text-[#0582ff] drop-shadow-[0_0_35px_rgba(5,130,255,0.6)]">
-              4
-            </span>
+          {/* 2. Exact Typography matching Figma 98:1549 */}
+          <div className="mt-8 sm:mt-10 space-y-2.5 max-w-lg">
+            <h1 className="text-3xl sm:text-4xl lg:text-[40px] font-bold tracking-tight text-slate-900 dark:text-white">
+              Oops! Page not found!
+            </h1>
+            <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-normal">
+              The page you&apos;re looking for is playing hide and seek.
+            </p>
           </div>
-        </div>
 
-        {/* Texts from Figma */}
-        <div className="space-y-4 max-w-lg mx-auto">
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-            Oops! Page not found!
-          </h1>
-          <p className="text-slate-400 text-base sm:text-lg leading-relaxed font-normal">
-            The page you&apos;re looking for is playing hide and seek. It might have been moved, decommissioned, or never existed in the Rafzo matrix.
-          </p>
-        </div>
-
-        {/* Action Button: Go Back! matching Figma */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center gap-4">
-          <Link
-            href="/"
-            className="px-8 py-3.5 rounded-xl bg-[#0582ff] hover:bg-[#046fd8] text-white font-bold text-sm shadow-[0_0_20px_rgba(5,130,255,0.4)] transition-all flex items-center gap-2 cursor-pointer active:scale-95"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Go Back!</span>
-          </Link>
-
-          <Link
-            href="/shop"
-            className="px-8 py-3.5 rounded-xl bg-[#041221] border border-slate-700 hover:border-[#0582ff] text-slate-200 hover:text-white font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer"
-          >
-            <Home className="w-4 h-4" />
-            <span>Explore Products</span>
-          </Link>
+          {/* 3. Action Button: Pill "Go Back!" matching Figma */}
+          <div className="mt-7 sm:mt-8">
+            <button
+              onClick={handleGoBack}
+              className="keep-dark px-9 sm:px-11 py-3 sm:py-3.5 rounded-full bg-[#0582ff] hover:bg-[#046fd8] !text-white font-semibold text-sm sm:text-base shadow-[0_4px_16px_rgba(5,130,255,0.35)] hover:shadow-[0_6px_22px_rgba(5,130,255,0.45)] transition-all cursor-pointer active:scale-95"
+            >
+              Go Back!
+            </button>
+          </div>
         </div>
       </main>
 

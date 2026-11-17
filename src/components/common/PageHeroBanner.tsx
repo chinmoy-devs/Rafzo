@@ -14,15 +14,17 @@ interface PageHeroBannerProps {
   title: string;
   breadcrumbs: BreadcrumbItem[];
   subtitle?: string;
+  arrowSeparator?: boolean;
 }
 
 export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
   title,
   breadcrumbs,
   subtitle,
+  arrowSeparator = false,
 }) => {
   return (
-    <div className="hero-banner relative w-full h-[320px] sm:h-[400px] lg:h-[460px] overflow-hidden bg-[#020d18] border-b border-[#449df6]/20">
+    <div className="hero-banner relative w-full h-[300px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-[#020d18] border-b border-[#449df6]/20">
       {/* Background Image from Figma imgImage68 */}
       <div className="absolute inset-0 pointer-events-none select-none">
         <Image
@@ -38,10 +40,10 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#0582ff]/15 via-transparent to-transparent" />
       </div>
 
-      {/* Content Container */}
-      <div className="max-w-[1440px] h-full mx-auto px-6 lg:px-[84px] relative z-10 flex flex-col justify-center">
+      {/* Content Container (1200px max container aligned with Figma) */}
+      <div className="max-w-[1200px] h-full mx-auto px-6 relative z-10 flex flex-col justify-center">
         {/* Breadcrumb row */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 mb-4 text-xs sm:text-sm">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 mb-3 text-sm">
           {breadcrumbs.map((crumb, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
             return (
@@ -49,21 +51,25 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
                 {crumb.href && !isLast ? (
                   <Link
                     href={crumb.href}
-                    className="text-slate-300 hover:text-[#0582ff] transition-colors font-medium capitalize"
+                    className="text-[#0582ff] hover:underline transition-colors font-medium capitalize"
                   >
                     {crumb.label}
                   </Link>
                 ) : (
                   <span
-                    className={`font-semibold capitalize ${
-                      isLast ? 'text-[#0582ff]' : 'text-slate-300'
+                    className={`font-medium capitalize ${
+                      isLast ? 'text-white' : 'text-[#0582ff]'
                     }`}
                   >
                     {crumb.label}
                   </span>
                 )}
                 {!isLast && (
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  arrowSeparator ? (
+                    <span className="text-white font-normal select-none mx-0.5">→</span>
+                  ) : (
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                  )
                 )}
               </React.Fragment>
             );
@@ -71,7 +77,7 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
         </nav>
 
         {/* Page Title */}
-        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white capitalize drop-shadow-[0_4px_20px_rgba(5,130,255,0.25)]">
+        <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-white capitalize drop-shadow-[0_4px_20px_rgba(5,130,255,0.25)]">
           {title}
         </h1>
 

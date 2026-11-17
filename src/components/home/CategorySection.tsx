@@ -215,7 +215,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({ onSelectCatego
                 className={`w-12 h-12 rounded-[24px] flex items-center justify-center transition-all cursor-pointer ${
                   stage > 1
                     ? 'bg-[#0582ff] hover:bg-blue-600 shadow-lg text-white active:scale-95'
-                    : 'border border-white/20 text-white/30 cursor-not-allowed'
+                    : 'border border-slate-300 dark:border-white/20 text-slate-400 dark:text-white/30 bg-white dark:bg-transparent cursor-not-allowed'
                 }`}
                 aria-label="Previous Category"
               >
@@ -225,7 +225,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({ onSelectCatego
                     alt="Prev"
                     width={24}
                     height={24}
-                    className={stage === 1 ? 'opacity-30' : 'opacity-100'}
+                    className={stage === 1 ? 'opacity-30 dark:invert-0 invert' : 'opacity-100'}
                   />
                 </div>
               </button>
@@ -236,7 +236,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({ onSelectCatego
                 className={`w-12 h-12 rounded-[24px] flex items-center justify-center transition-all cursor-pointer ${
                   stage < 3
                     ? 'bg-[#0582ff] hover:bg-blue-600 shadow-lg text-white active:scale-95'
-                    : 'border border-white/40 text-white/40 hover:bg-white/5 active:scale-95'
+                    : 'border border-slate-300 dark:border-white/40 text-slate-400 dark:text-white/40 hover:bg-slate-100 dark:hover:bg-white/5 bg-white dark:bg-transparent active:scale-95'
                 }`}
                 aria-label="Next Category"
               >
@@ -246,6 +246,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({ onSelectCatego
                     alt="Next"
                     width={24}
                     height={24}
+                    className={stage === 3 ? 'dark:invert-0 invert opacity-40' : 'opacity-100'}
                   />
                 </div>
               </button>
@@ -278,7 +279,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({ onSelectCatego
                 style={isClient ? { x: card1X } : undefined}
                 whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.2 } }}
                 onClick={() => onSelectCategory && onSelectCategory(CATEGORIES[0].slug)}
-                className="absolute w-[300px] h-[367px] z-[40] rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer shadow-2xl shadow-black/80 hover:shadow-[#0582ff]/30 transition-shadow duration-300 bg-[#020d18]"
+                className="keep-dark absolute w-[300px] h-[367px] z-[40] rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer shadow-2xl shadow-black/80 hover:shadow-[#0582ff]/30 transition-shadow duration-300 bg-[#020d18]"
               >
                 <div className="absolute inset-0 z-0">
                   <Image
@@ -342,7 +343,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({ onSelectCatego
                 }
                 whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.2 } }}
                 onClick={() => onSelectCategory && onSelectCategory(CATEGORIES[1].slug)}
-                className="absolute w-[300px] h-[367px] z-[30] rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer shadow-2xl shadow-black/80 hover:shadow-[#0582ff]/30 transition-shadow duration-300 bg-[#020d18]"
+                className="keep-dark absolute w-[300px] h-[367px] z-[30] rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer shadow-2xl shadow-black/80 hover:shadow-[#0582ff]/30 transition-shadow duration-300 bg-[#020d18]"
               >
                 <div className="absolute inset-0 z-0">
                   <Image
@@ -406,7 +407,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({ onSelectCatego
                 }
                 whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.2 } }}
                 onClick={() => onSelectCategory && onSelectCategory(CATEGORIES[2].slug)}
-                className="absolute w-[300px] h-[367px] z-[20] rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer shadow-2xl shadow-black/80 hover:shadow-[#0582ff]/30 transition-shadow duration-300 bg-[#020d18]"
+                className="keep-dark absolute w-[300px] h-[367px] z-[20] rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer shadow-2xl shadow-black/80 hover:shadow-[#0582ff]/30 transition-shadow duration-300 bg-[#020d18]"
               >
                 <div className="absolute inset-0 z-0">
                   <Image
@@ -470,7 +471,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({ onSelectCatego
                 }
                 whileHover={{ y: -8, scale: 1.02, transition: { duration: 0.2 } }}
                 onClick={() => onSelectCategory && onSelectCategory(CATEGORIES[3].slug)}
-                className="absolute w-[300px] h-[367px] z-[10] rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer shadow-2xl shadow-black/80 hover:shadow-[#0582ff]/30 transition-shadow duration-300 bg-[#020d18]"
+                className="keep-dark absolute w-[300px] h-[367px] z-[10] rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer shadow-2xl shadow-black/80 hover:shadow-[#0582ff]/30 transition-shadow duration-300 bg-[#020d18]"
               >
                 <div className="absolute inset-0 z-0">
                   <Image
@@ -532,7 +533,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({ onSelectCatego
                 <div
                   key={cat.id}
                   onClick={() => onSelectCategory && onSelectCategory(cat.slug)}
-                  className="group relative w-[260px] sm:w-[280px] h-[340px] shrink-0 rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer bg-[#020d18]"
+                  className="keep-dark group relative w-[260px] sm:w-[280px] h-[340px] shrink-0 rounded-[12px] border border-[#3e9bf8] overflow-hidden flex flex-col justify-end p-5 cursor-pointer bg-[#020d18]"
                 >
                   <div className="absolute inset-0 z-0">
                     <Image

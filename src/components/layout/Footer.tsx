@@ -53,17 +53,17 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Floating White Card Footer */}
-        <div className="w-full bg-white rounded-[16px] p-8 sm:p-12 lg:p-14 shadow-2xl text-black">
+        <div className="w-full bg-white dark:bg-[#071324] border border-slate-200 dark:border-[#449df6]/40 rounded-[16px] p-8 sm:p-12 lg:p-14 shadow-2xl text-slate-900 dark:text-white">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
             {/* Column 1: Rafzo Brand & Contact Info */}
             <div className="lg:col-span-2 space-y-6">
               <Link href="/" className="inline-block">
-                <h3 className="text-2xl font-bold tracking-tight text-black font-sans hover:text-[#0582ff] transition-colors">
+                <h3 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white font-sans hover:text-[#0582ff] transition-colors">
                   Rafzo
                 </h3>
               </Link>
 
-              <div className="space-y-3.5 text-sm sm:text-base text-slate-800 font-normal">
+              <div className="space-y-3.5 text-sm sm:text-base text-slate-700 dark:text-slate-300 font-normal">
                 {/* Phone */}
                 <div className="flex items-center gap-3">
                   <div className="w-5 h-5 relative shrink-0">
@@ -114,7 +114,7 @@ export const Footer: React.FC = () => {
                   href="https://facebook.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-8 h-8 rounded-md bg-slate-100 hover:bg-[#0582ff] flex items-center justify-center cursor-pointer transition-colors border border-slate-200"
+                  className="w-8 h-8 rounded-md bg-slate-100 dark:bg-white/10 hover:bg-[#0582ff] flex items-center justify-center cursor-pointer transition-colors border border-slate-200 dark:border-white/10"
                   title="Facebook"
                 >
                   <div className="w-4 h-4 relative">
@@ -131,7 +131,7 @@ export const Footer: React.FC = () => {
                   href="https://instagram.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-8 h-8 rounded-md bg-slate-100 hover:bg-[#0582ff] flex items-center justify-center cursor-pointer transition-colors border border-slate-200"
+                  className="w-8 h-8 rounded-md bg-slate-100 dark:bg-white/10 hover:bg-[#0582ff] flex items-center justify-center cursor-pointer transition-colors border border-slate-200 dark:border-white/10"
                   title="Instagram"
                 >
                   <div className="w-4 h-4 relative">
@@ -148,7 +148,7 @@ export const Footer: React.FC = () => {
                   href="https://twitter.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-8 h-8 rounded-md bg-slate-100 hover:bg-[#0582ff] flex items-center justify-center cursor-pointer transition-colors border border-slate-200"
+                  className="w-8 h-8 rounded-md bg-slate-100 dark:bg-white/10 hover:bg-[#0582ff] flex items-center justify-center cursor-pointer transition-colors border border-slate-200 dark:border-white/10"
                   title="Twitter / X"
                 >
                   <div className="w-4 h-4 relative">
@@ -165,7 +165,7 @@ export const Footer: React.FC = () => {
                   href="https://linkedin.com"
                   target="_blank"
                   rel="noreferrer"
-                  className="w-8 h-8 rounded-md bg-slate-100 hover:bg-[#0582ff] flex items-center justify-center cursor-pointer transition-colors border border-slate-200"
+                  className="w-8 h-8 rounded-md bg-slate-100 dark:bg-white/10 hover:bg-[#0582ff] flex items-center justify-center cursor-pointer transition-colors border border-slate-200 dark:border-white/10"
                   title="LinkedIn"
                 >
                   <div className="w-4 h-4 relative">
@@ -182,8 +182,8 @@ export const Footer: React.FC = () => {
 
             {/* Column 2: Company */}
             <div className="space-y-4">
-              <h4 className="text-lg font-semibold text-black">Company</h4>
-              <ul className="space-y-3 text-sm sm:text-base text-[#7c7c7c]">
+              <h4 className="text-lg font-semibold text-slate-900 dark:text-white">Company</h4>
+              <ul className="space-y-3 text-sm sm:text-base text-slate-600 dark:text-[#7c7c7c]">
                 <li><Link href="/about" className="hover:text-[#0582ff] transition-colors">Our Story</Link></li>
                 <li><Link href="/about" className="hover:text-[#0582ff] transition-colors">About Us</Link></li>
                 <li><Link href="/discount" className="hover:text-[#0582ff] transition-colors font-medium text-[#0582ff]">Mega Sale</Link></li>
@@ -194,8 +194,8 @@ export const Footer: React.FC = () => {
 
             {/* Column 3: Shop */}
             <div className="space-y-4">
-              <h4 className="text-lg font-semibold text-black">Shop</h4>
-              <ul className="space-y-3 text-sm sm:text-base text-[#7c7c7c]">
+              <h4 className="text-lg font-semibold text-slate-900 dark:text-white">Shop</h4>
+              <ul className="space-y-3 text-sm sm:text-base text-slate-600 dark:text-[#7c7c7c]">
                 <li><Link href="/shop" className="hover:text-[#0582ff] transition-colors">All Products</Link></li>
                 <li><Link href="/shop" className="hover:text-[#0582ff] transition-colors">Smartphones</Link></li>
                 <li><Link href="/shop" className="hover:text-[#0582ff] transition-colors">Headphones</Link></li>
@@ -206,8 +206,8 @@ export const Footer: React.FC = () => {
 
             {/* Column 4: Customer Support */}
             <div className="space-y-4">
-              <h4 className="text-lg font-semibold text-black">Customer Support</h4>
-              <ul className="space-y-3 text-sm sm:text-base text-[#7c7c7c]">
+              <h4 className="text-lg font-semibold text-slate-900 dark:text-white">Customer Support</h4>
+              <ul className="space-y-3 text-sm sm:text-base text-slate-600 dark:text-[#7c7c7c]">
                 <li><Link href="/contact" className="hover:text-[#0582ff] transition-colors">Contact Us</Link></li>
                 <li><Link href="/track-order" className="hover:text-[#0582ff] transition-colors font-medium text-[#0582ff]">Order Tracking</Link></li>
                 <li><Link href="/cart" className="hover:text-[#0582ff] transition-colors">My Cart</Link></li>
@@ -228,7 +228,7 @@ export const Footer: React.FC = () => {
           </div>
 
           {/* Bottom Copyright & Terms Row */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-black">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-800 dark:text-slate-300">
             <Link href="/contact" className="hover:underline">
               Privacy & Policy
             </Link>

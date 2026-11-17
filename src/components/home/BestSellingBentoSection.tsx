@@ -39,7 +39,7 @@ export const BestSellingBentoSection: React.FC = () => {
         {/* Row 1: Mega Sale Card (Left) + Explore Best Selling Banner (Right) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Card 1: Mega Sale 70% */}
-          <div className="lg:col-span-4 h-[397px] rounded-[12px] overflow-hidden relative border border-[#449df6]/40 p-6 flex flex-col justify-between group shadow-xl">
+          <div className="keep-dark lg:col-span-4 h-[397px] rounded-[12px] overflow-hidden relative border border-[#449df6]/40 p-6 flex flex-col justify-between group shadow-xl bg-[#020d18]">
             <div className="absolute inset-0 z-0">
               <Image
                 src="/assets/figma/imgImage63.png"
@@ -78,7 +78,7 @@ export const BestSellingBentoSection: React.FC = () => {
           </div>
 
           {/* Card 2: Explore Best Selling Product Banner */}
-          <div className="lg:col-span-8 h-[397px] rounded-[12px] border border-[#449df6] overflow-hidden relative p-8 lg:p-12 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+          <div className="keep-dark lg:col-span-8 h-[397px] rounded-[12px] border border-[#449df6] overflow-hidden relative p-8 lg:p-12 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl bg-[#020d18]">
             <div className="absolute inset-0 z-0">
               <Image
                 src="/assets/figma/imgRectangle889.png"
@@ -132,7 +132,7 @@ export const BestSellingBentoSection: React.FC = () => {
         {/* Row 2: 4 Cards (Sale Earbuds, AirBeat Pro 2, BoomBox Mini, PulseFit S2) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Card 1: Sale Promo Card */}
-          <div className="h-[469px] rounded-[12px] border border-[#449df6] overflow-hidden relative p-6 flex flex-col justify-between bg-[#051121] shadow-xl group">
+          <div className="keep-dark h-[469px] rounded-[12px] border border-[#449df6] overflow-hidden relative p-6 flex flex-col justify-between bg-[#051121] shadow-xl group">
             <div className="absolute inset-0 z-0">
               <Image
                 src="/assets/figma/imgRectangle889.png"
@@ -199,12 +199,12 @@ export const BestSellingBentoSection: React.FC = () => {
             onClick={() => handleAdd('AirBeat Pro 2', 149, '/assets/figma/imgMagnific3DWhiteHeadphonesOnASandySurfaceWithABlue835391.png', 'audio')}
             className="flex flex-col space-y-4 group cursor-pointer"
           >
-            <div className="relative h-[330px] rounded-[12px] overflow-hidden bg-[#0a172c] border border-blue-900/40">
+            <div className="relative h-[330px] rounded-[12px] overflow-hidden bg-slate-100 dark:bg-[#0a172c] border border-slate-200 dark:border-blue-900/40">
               <Image
                 src="/assets/figma/imgImage76.png"
                 alt="Texture"
                 fill
-                className="object-cover opacity-60"
+                className="object-cover opacity-20 dark:opacity-60"
               />
               <div className="absolute inset-0 flex items-center justify-center p-4">
                 <Image
@@ -216,15 +216,15 @@ export const BestSellingBentoSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-1 text-white">
+            <div className="space-y-1 text-slate-900 dark:text-white">
               <div className="flex items-center gap-3">
                 <span className="text-xl font-medium text-[#0582ff]">$149</span>
-                <span className="text-sm text-[#c7c7c8] line-through font-light">$186</span>
+                <span className="text-sm text-slate-400 dark:text-[#c7c7c8] line-through font-light">$186</span>
               </div>
               <h4 className="text-[26px] font-normal tracking-wide capitalize">
                 AirBeat Pro 2
               </h4>
-              <p className="text-base text-slate-300 font-light">Earbuds</p>
+              <p className="text-base text-slate-600 dark:text-slate-300 font-light">Earbuds</p>
 
               <div className="flex items-center gap-2 pt-1">
                 <div className="flex items-center gap-1">
@@ -234,7 +234,7 @@ export const BestSellingBentoSection: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <span className="text-base text-slate-300">(1.4K)</span>
+                <span className="text-base text-slate-500 dark:text-slate-300">(1.4K)</span>
               </div>
             </div>
           </div>
@@ -244,12 +244,12 @@ export const BestSellingBentoSection: React.FC = () => {
             onClick={() => handleAdd('BoomBox Mini', 189, '/assets/figma/imgMagnificPhotoADarkskinnedWomansHandAged25TouchesA835381.png', 'audio')}
             className="flex flex-col space-y-4 group cursor-pointer"
           >
-            <div className="relative h-[330px] rounded-[12px] overflow-hidden bg-[#0a172c] border border-blue-900/40">
+            <div className="relative h-[330px] rounded-[12px] overflow-hidden bg-slate-100 dark:bg-[#0a172c] border border-slate-200 dark:border-blue-900/40">
               <Image
                 src="/assets/figma/imgImage76.png"
                 alt="Texture"
                 fill
-                className="object-cover opacity-60"
+                className="object-cover opacity-20 dark:opacity-60"
               />
               <div className="absolute inset-0 flex items-center justify-center p-4">
                 <Image
@@ -261,15 +261,15 @@ export const BestSellingBentoSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-1 text-white">
+            <div className="space-y-1 text-slate-900 dark:text-white">
               <div className="flex items-center gap-3">
                 <span className="text-xl font-medium text-[#0582ff]">$189</span>
-                <span className="text-sm text-[#c7c7c8] line-through font-light">$215</span>
+                <span className="text-sm text-slate-400 dark:text-[#c7c7c8] line-through font-light">$215</span>
               </div>
               <h4 className="text-[26px] font-normal tracking-wide capitalize">
                 BoomBox Mini
               </h4>
-              <p className="text-base text-slate-300 font-light">Speaker</p>
+              <p className="text-base text-slate-600 dark:text-slate-300 font-light">Speaker</p>
 
               <div className="flex items-center gap-2 pt-1">
                 <div className="flex items-center gap-1">
@@ -279,7 +279,7 @@ export const BestSellingBentoSection: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <span className="text-base text-slate-300">(1.4K)</span>
+                <span className="text-base text-slate-500 dark:text-slate-300">(1.4K)</span>
               </div>
             </div>
           </div>
@@ -289,12 +289,12 @@ export const BestSellingBentoSection: React.FC = () => {
             onClick={() => handleAdd('PulseFit S2', 159, '/assets/figma/imgRealisticFitnessTrackers1.png', 'wearables')}
             className="flex flex-col space-y-4 group cursor-pointer"
           >
-            <div className="relative h-[330px] rounded-[12px] overflow-hidden bg-[#0a172c] border border-blue-900/40">
+            <div className="relative h-[330px] rounded-[12px] overflow-hidden bg-slate-100 dark:bg-[#0a172c] border border-slate-200 dark:border-blue-900/40">
               <Image
                 src="/assets/figma/imgImage76.png"
                 alt="Texture"
                 fill
-                className="object-cover opacity-60"
+                className="object-cover opacity-20 dark:opacity-60"
               />
               <div className="absolute inset-0 flex items-center justify-center p-4">
                 <Image
@@ -306,15 +306,15 @@ export const BestSellingBentoSection: React.FC = () => {
               </div>
             </div>
 
-            <div className="space-y-1 text-white">
+            <div className="space-y-1 text-slate-900 dark:text-white">
               <div className="flex items-center gap-3">
                 <span className="text-xl font-medium text-[#0582ff]">$159</span>
-                <span className="text-sm text-[#c7c7c8] line-through font-light">$195</span>
+                <span className="text-sm text-slate-400 dark:text-[#c7c7c8] line-through font-light">$195</span>
               </div>
               <h4 className="text-[26px] font-normal tracking-wide capitalize">
                 PulseFit S2
               </h4>
-              <p className="text-base text-slate-300 font-light">Smartwatch</p>
+              <p className="text-base text-slate-600 dark:text-slate-300 font-light">Smartwatch</p>
 
               <div className="flex items-center gap-2 pt-1">
                 <div className="flex items-center gap-1">
@@ -324,7 +324,7 @@ export const BestSellingBentoSection: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <span className="text-base text-slate-300">(1.4K)</span>
+                <span className="text-base text-slate-500 dark:text-slate-300">(1.4K)</span>
               </div>
             </div>
           </div>

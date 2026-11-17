@@ -213,7 +213,7 @@ export const NewArrivalsSection: React.FC = () => {
     <section className="w-full bg-[#020d18] py-16 border-t border-blue-950/40">
       <div className="max-w-[1440px] mx-auto px-6 lg:px-20">
         {/* Top Rounded Banner with Background from Figma */}
-        <div className="relative rounded-[20px] overflow-hidden min-h-[340px] flex flex-col items-center justify-center text-center p-8 border border-[#449df6]/30 mb-8">
+        <div className="keep-dark relative rounded-[20px] overflow-hidden min-h-[340px] flex flex-col items-center justify-center text-center p-8 border border-[#449df6]/30 mb-8 bg-[#020d18]">
           <div className="absolute inset-0 z-0">
             <Image
               src="/assets/figma/imgImage57.png"
@@ -241,14 +241,14 @@ export const NewArrivalsSection: React.FC = () => {
           {/* Sticky Viewport Stage */}
           <div className="sticky top-0 h-screen w-full flex flex-col justify-center items-center overflow-hidden z-20">
             {/* Main Outer Card Frame: enlarged with min-h-[760px] and p-8 lg:px-12 lg:py-10 */}
-            <div className="w-full max-w-[1280px] min-h-[760px] rounded-[20px] border border-[#449df6] bg-[#071324] p-8 lg:px-12 lg:py-10 relative overflow-hidden flex flex-col justify-between">
+            <div className="w-full max-w-[1280px] min-h-[760px] rounded-[20px] border border-slate-200 dark:border-[#449df6] bg-[#f8fafc] dark:bg-[#071324] p-8 lg:px-12 lg:py-10 relative overflow-hidden flex flex-col justify-between shadow-sm dark:shadow-none">
               {/* Header inside frame: generous mb-10 and pb-5 to ensure no card ever touches or crosses the blue line */}
-              <div className="flex items-center justify-between pb-5 border-b border-blue-900/50 mb-10 relative z-50">
+              <div className="flex items-center justify-between pb-5 border-b border-slate-200 dark:border-blue-900/50 mb-10 relative z-50">
                 <div className="flex items-center gap-3">
-                  <span className="text-sm uppercase tracking-widest text-slate-300 font-medium">
+                  <span className="text-sm uppercase tracking-widest text-slate-600 dark:text-slate-300 font-medium">
                     New Arrivals Spotlight
                   </span>
-                  <div className="flex items-center gap-2 bg-[#031d38] border border-[#0582ff]/40 px-3.5 py-1.5 rounded-full text-xs text-[#3e9bf8] font-medium shadow-[0_0_12px_rgba(5,130,255,0.2)]">
+                  <div className="flex items-center gap-2 bg-[#eff6ff] dark:bg-[#031d38] border border-[#bfdbfe] dark:border-[#0582ff]/40 px-3.5 py-1.5 rounded-full text-xs text-[#0582ff] dark:text-[#3e9bf8] font-medium shadow-sm dark:shadow-[0_0_12px_rgba(5,130,255,0.2)]">
                     <span className="w-2 h-2 rounded-full bg-[#0582ff] animate-pulse" />
                     <span>
                       {activeCardIndex === 0
@@ -262,7 +262,7 @@ export const NewArrivalsSection: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-400">
+                <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#0582ff]" />
                   <span>Scroll down to stack cards</span>
                 </div>
@@ -283,10 +283,10 @@ export const NewArrivalsSection: React.FC = () => {
                         }
                       : undefined
                   }
-                  className="absolute top-10 left-0 right-0 w-full h-[420px] rounded-[16px] border border-[#449df6]/60 bg-[#0a172c] p-6 lg:p-8 flex items-center justify-between gap-10 z-10 origin-top"
+                  className="absolute top-10 left-0 right-0 w-full h-[420px] rounded-[16px] border border-slate-200 dark:border-[#449df6]/60 bg-white dark:bg-[#0a172c] p-6 lg:p-8 flex items-center justify-between gap-10 z-10 origin-top shadow-xl dark:shadow-none"
                 >
                   {/* Left: Product Image */}
-                  <div className="relative w-[380px] lg:w-[420px] h-[340px] lg:h-[360px] rounded-[12px] border border-[#449df6]/50 overflow-hidden bg-[#071324] shrink-0">
+                  <div className="relative w-[380px] lg:w-[420px] h-[340px] lg:h-[360px] rounded-[12px] border border-slate-200 dark:border-[#449df6]/50 overflow-hidden bg-slate-100 dark:bg-[#071324] shrink-0">
                     <Image
                       src={NEW_ARRIVALS[0].image}
                       alt={NEW_ARRIVALS[0].name}
@@ -309,9 +309,9 @@ export const NewArrivalsSection: React.FC = () => {
                   </div>
 
                   {/* Right: Details */}
-                  <div className="flex-1 space-y-4 text-white">
+                  <div className="flex-1 space-y-4 text-slate-900 dark:text-white">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#0582ff]/20 text-[#3e9bf8] border border-[#0582ff]/30 font-medium">
+                      <span className="text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#eff6ff] dark:bg-[#0582ff]/20 text-[#0582ff] dark:text-[#3e9bf8] border border-[#bfdbfe] dark:border-[#0582ff]/30 font-medium">
                         Card 01
                       </span>
                       <span className="text-3xl lg:text-4xl font-semibold text-[#0582ff]">
@@ -320,15 +320,15 @@ export const NewArrivalsSection: React.FC = () => {
                     </div>
 
                     <div>
-                      <h3 className="text-3xl lg:text-4xl font-normal tracking-wide capitalize text-white">
+                      <h3 className="text-3xl lg:text-4xl font-normal tracking-wide capitalize text-slate-900 dark:text-white">
                         {NEW_ARRIVALS[0].name}
                       </h3>
-                      <p className="text-lg text-slate-300 font-light mt-1">
+                      <p className="text-lg text-slate-600 dark:text-slate-300 font-light mt-1">
                         {NEW_ARRIVALS[0].category}
                       </p>
                     </div>
 
-                    <p className="text-base text-slate-300/90 font-light leading-relaxed max-w-xl">
+                    <p className="text-base text-slate-600 dark:text-slate-300/90 font-light leading-relaxed max-w-xl">
                       {NEW_ARRIVALS[0].description}
                     </p>
 
@@ -345,7 +345,7 @@ export const NewArrivalsSection: React.FC = () => {
                           </div>
                         ))}
                       </div>
-                      <span className="text-base text-slate-300">
+                      <span className="text-base text-slate-500 dark:text-slate-300">
                         {NEW_ARRIVALS[0].ratingCount}
                       </span>
                     </div>
@@ -353,7 +353,7 @@ export const NewArrivalsSection: React.FC = () => {
                     <div className="pt-2">
                       <button
                         onClick={() => handleAddToCart(NEW_ARRIVALS[0])}
-                        className="inline-flex items-center gap-2.5 px-6 py-2.5 bg-white hover:bg-slate-100 text-[#020d18] rounded-[500px] text-base font-medium transition-all active:scale-95 cursor-pointer"
+                        className="inline-flex items-center gap-2.5 px-6 py-2.5 border border-slate-300 dark:border-transparent bg-white hover:bg-slate-50 dark:bg-white dark:hover:bg-slate-100 text-slate-900 dark:text-[#020d18] rounded-[500px] text-base font-medium transition-all active:scale-95 cursor-pointer shadow-sm"
                       >
                         <span>Add to Cart</span>
                         <div className="w-5 h-5 relative">
@@ -383,10 +383,10 @@ export const NewArrivalsSection: React.FC = () => {
                         }
                       : undefined
                   }
-                  className="absolute top-10 left-0 right-0 w-full h-[420px] rounded-[16px] border border-[#449df6]/80 bg-[#0a172c] p-6 lg:p-8 flex items-center justify-between gap-10 z-20 origin-top"
+                  className="absolute top-10 left-0 right-0 w-full h-[420px] rounded-[16px] border border-slate-200 dark:border-[#449df6]/80 bg-white dark:bg-[#0a172c] p-6 lg:p-8 flex items-center justify-between gap-10 z-20 origin-top shadow-xl dark:shadow-none"
                 >
                   {/* Left: Product Image */}
-                  <div className="relative w-[380px] lg:w-[420px] h-[340px] lg:h-[360px] rounded-[12px] border border-[#449df6]/50 overflow-hidden bg-[#071324] shrink-0">
+                  <div className="relative w-[380px] lg:w-[420px] h-[340px] lg:h-[360px] rounded-[12px] border border-slate-200 dark:border-[#449df6]/50 overflow-hidden bg-slate-100 dark:bg-[#071324] shrink-0">
                     <Image
                       src={NEW_ARRIVALS[1].image}
                       alt={NEW_ARRIVALS[1].name}
@@ -409,9 +409,9 @@ export const NewArrivalsSection: React.FC = () => {
                   </div>
 
                   {/* Right: Details */}
-                  <div className="flex-1 space-y-4 text-white">
+                  <div className="flex-1 space-y-4 text-slate-900 dark:text-white">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#0582ff]/20 text-[#3e9bf8] border border-[#0582ff]/30 font-medium">
+                      <span className="text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#eff6ff] dark:bg-[#0582ff]/20 text-[#0582ff] dark:text-[#3e9bf8] border border-[#bfdbfe] dark:border-[#0582ff]/30 font-medium">
                         Card 02
                       </span>
                       <span className="text-3xl lg:text-4xl font-semibold text-[#0582ff]">
@@ -420,15 +420,15 @@ export const NewArrivalsSection: React.FC = () => {
                     </div>
 
                     <div>
-                      <h3 className="text-3xl lg:text-4xl font-normal tracking-wide capitalize text-white">
+                      <h3 className="text-3xl lg:text-4xl font-normal tracking-wide capitalize text-slate-900 dark:text-white">
                         {NEW_ARRIVALS[1].name}
                       </h3>
-                      <p className="text-lg text-slate-300 font-light mt-1">
+                      <p className="text-lg text-slate-600 dark:text-slate-300 font-light mt-1">
                         {NEW_ARRIVALS[1].category}
                       </p>
                     </div>
 
-                    <p className="text-base text-slate-300/90 font-light leading-relaxed max-w-xl">
+                    <p className="text-base text-slate-600 dark:text-slate-300/90 font-light leading-relaxed max-w-xl">
                       {NEW_ARRIVALS[1].description}
                     </p>
 
@@ -445,7 +445,7 @@ export const NewArrivalsSection: React.FC = () => {
                           </div>
                         ))}
                       </div>
-                      <span className="text-base text-slate-300">
+                      <span className="text-base text-slate-500 dark:text-slate-300">
                         {NEW_ARRIVALS[1].ratingCount}
                       </span>
                     </div>
@@ -453,7 +453,7 @@ export const NewArrivalsSection: React.FC = () => {
                     <div className="pt-2">
                       <button
                         onClick={() => handleAddToCart(NEW_ARRIVALS[1])}
-                        className="inline-flex items-center gap-2.5 px-6 py-2.5 bg-white hover:bg-slate-100 text-[#020d18] rounded-[500px] text-base font-medium transition-all active:scale-95 cursor-pointer"
+                        className="inline-flex items-center gap-2.5 px-6 py-2.5 border border-slate-300 dark:border-transparent bg-white hover:bg-slate-50 dark:bg-white dark:hover:bg-slate-100 text-slate-900 dark:text-[#020d18] rounded-[500px] text-base font-medium transition-all active:scale-95 cursor-pointer shadow-sm"
                       >
                         <span>Add to Cart</span>
                         <div className="w-5 h-5 relative">
@@ -483,10 +483,10 @@ export const NewArrivalsSection: React.FC = () => {
                         }
                       : undefined
                   }
-                  className="absolute top-10 left-0 right-0 w-full h-[420px] rounded-[16px] border border-[#449df6] bg-[#0a172c] p-6 lg:p-8 flex items-center justify-between gap-10 z-30 origin-top"
+                  className="absolute top-10 left-0 right-0 w-full h-[420px] rounded-[16px] border border-slate-200 dark:border-[#449df6] bg-white dark:bg-[#0a172c] p-6 lg:p-8 flex items-center justify-between gap-10 z-30 origin-top shadow-xl dark:shadow-none"
                 >
                   {/* Left: Product Image */}
-                  <div className="relative w-[380px] lg:w-[420px] h-[340px] lg:h-[360px] rounded-[12px] border border-[#449df6]/50 overflow-hidden bg-[#071324] shrink-0">
+                  <div className="relative w-[380px] lg:w-[420px] h-[340px] lg:h-[360px] rounded-[12px] border border-slate-200 dark:border-[#449df6]/50 overflow-hidden bg-slate-100 dark:bg-[#071324] shrink-0">
                     <Image
                       src={NEW_ARRIVALS[2].image}
                       alt={NEW_ARRIVALS[2].name}
@@ -509,9 +509,9 @@ export const NewArrivalsSection: React.FC = () => {
                   </div>
 
                   {/* Right: Details */}
-                  <div className="flex-1 space-y-4 text-white">
+                  <div className="flex-1 space-y-4 text-slate-900 dark:text-white">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#0582ff]/20 text-[#3e9bf8] border border-[#0582ff]/30 font-medium">
+                      <span className="text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#eff6ff] dark:bg-[#0582ff]/20 text-[#0582ff] dark:text-[#3e9bf8] border border-[#bfdbfe] dark:border-[#0582ff]/30 font-medium">
                         Card 03
                       </span>
                       <span className="text-3xl lg:text-4xl font-semibold text-[#0582ff]">
@@ -520,15 +520,15 @@ export const NewArrivalsSection: React.FC = () => {
                     </div>
 
                     <div>
-                      <h3 className="text-3xl lg:text-4xl font-normal tracking-wide capitalize text-white">
+                      <h3 className="text-3xl lg:text-4xl font-normal tracking-wide capitalize text-slate-900 dark:text-white">
                         {NEW_ARRIVALS[2].name}
                       </h3>
-                      <p className="text-lg text-slate-300 font-light mt-1">
+                      <p className="text-lg text-slate-600 dark:text-slate-300 font-light mt-1">
                         {NEW_ARRIVALS[2].category}
                       </p>
                     </div>
 
-                    <p className="text-base text-slate-300/90 font-light leading-relaxed max-w-xl">
+                    <p className="text-base text-slate-600 dark:text-slate-300/90 font-light leading-relaxed max-w-xl">
                       {NEW_ARRIVALS[2].description}
                     </p>
 
@@ -545,7 +545,7 @@ export const NewArrivalsSection: React.FC = () => {
                           </div>
                         ))}
                       </div>
-                      <span className="text-base text-slate-300">
+                      <span className="text-base text-slate-500 dark:text-slate-300">
                         {NEW_ARRIVALS[2].ratingCount}
                       </span>
                     </div>
@@ -553,7 +553,7 @@ export const NewArrivalsSection: React.FC = () => {
                     <div className="pt-2">
                       <button
                         onClick={() => handleAddToCart(NEW_ARRIVALS[2])}
-                        className="inline-flex items-center gap-2.5 px-6 py-2.5 bg-white hover:bg-slate-100 text-[#020d18] rounded-[500px] text-base font-medium transition-all active:scale-95 cursor-pointer"
+                        className="inline-flex items-center gap-2.5 px-6 py-2.5 border border-slate-300 dark:border-transparent bg-white hover:bg-slate-50 dark:bg-white dark:hover:bg-slate-100 text-slate-900 dark:text-[#020d18] rounded-[500px] text-base font-medium transition-all active:scale-95 cursor-pointer shadow-sm"
                       >
                         <span>Add to Cart</span>
                         <div className="w-5 h-5 relative">
@@ -581,10 +581,10 @@ export const NewArrivalsSection: React.FC = () => {
                         }
                       : undefined
                   }
-                  className="absolute top-10 left-0 right-0 w-full h-[420px] rounded-[16px] border border-[#0582ff] bg-[#0a172c] p-6 lg:p-8 flex items-center justify-between gap-10 z-40 origin-top"
+                  className="absolute top-10 left-0 right-0 w-full h-[420px] rounded-[16px] border border-slate-200 dark:border-[#0582ff] bg-white dark:bg-[#0a172c] p-6 lg:p-8 flex items-center justify-between gap-10 z-40 origin-top shadow-xl dark:shadow-none"
                 >
                   {/* Left: Product Image */}
-                  <div className="relative w-[380px] lg:w-[420px] h-[340px] lg:h-[360px] rounded-[12px] border border-[#0582ff]/60 overflow-hidden bg-[#071324] shrink-0 flex items-center justify-center p-4">
+                  <div className="relative w-[380px] lg:w-[420px] h-[340px] lg:h-[360px] rounded-[12px] border border-slate-200 dark:border-[#0582ff]/60 overflow-hidden bg-slate-100 dark:bg-[#071324] shrink-0 flex items-center justify-center p-4">
                     <Image
                       src={NEW_ARRIVALS[3].image}
                       alt={NEW_ARRIVALS[3].name}
@@ -607,9 +607,9 @@ export const NewArrivalsSection: React.FC = () => {
                   </div>
 
                   {/* Right: Details */}
-                  <div className="flex-1 space-y-4 text-white">
+                  <div className="flex-1 space-y-4 text-slate-900 dark:text-white">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#0582ff]/30 text-[#449df6] border border-[#0582ff]/50 font-medium">
+                      <span className="text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#eff6ff] dark:bg-[#0582ff]/30 text-[#0582ff] dark:text-[#449df6] border border-[#bfdbfe] dark:border-[#0582ff]/50 font-medium">
                         Card 04 • Flagship
                       </span>
                       <span className="text-3xl lg:text-4xl font-semibold text-[#0582ff]">
@@ -618,15 +618,15 @@ export const NewArrivalsSection: React.FC = () => {
                     </div>
 
                     <div>
-                      <h3 className="text-3xl lg:text-4xl font-normal tracking-wide capitalize text-white">
+                      <h3 className="text-3xl lg:text-4xl font-normal tracking-wide capitalize text-slate-900 dark:text-white">
                         {NEW_ARRIVALS[3].name}
                       </h3>
-                      <p className="text-lg text-slate-300 font-light mt-1">
+                      <p className="text-lg text-slate-600 dark:text-slate-300 font-light mt-1">
                         {NEW_ARRIVALS[3].category}
                       </p>
                     </div>
 
-                    <p className="text-base text-slate-300/90 font-light leading-relaxed max-w-xl">
+                    <p className="text-base text-slate-600 dark:text-slate-300/90 font-light leading-relaxed max-w-xl">
                       {NEW_ARRIVALS[3].description}
                     </p>
 
@@ -643,7 +643,7 @@ export const NewArrivalsSection: React.FC = () => {
                           </div>
                         ))}
                       </div>
-                      <span className="text-base text-slate-300">
+                      <span className="text-base text-slate-500 dark:text-slate-300">
                         {NEW_ARRIVALS[3].ratingCount}
                       </span>
                     </div>
@@ -651,7 +651,7 @@ export const NewArrivalsSection: React.FC = () => {
                     <div className="pt-2">
                       <button
                         onClick={() => handleAddToCart(NEW_ARRIVALS[3])}
-                        className="inline-flex items-center gap-2.5 px-6 py-2.5 bg-white hover:bg-slate-100 text-[#020d18] rounded-[500px] text-base font-medium transition-all active:scale-95 cursor-pointer"
+                        className="inline-flex items-center gap-2.5 px-6 py-2.5 border border-slate-300 dark:border-transparent bg-white hover:bg-slate-50 dark:bg-white dark:hover:bg-slate-100 text-slate-900 dark:text-[#020d18] rounded-[500px] text-base font-medium transition-all active:scale-95 cursor-pointer shadow-sm"
                       >
                         <span>Add to Cart</span>
                         <div className="w-5 h-5 relative">
@@ -686,8 +686,8 @@ export const NewArrivalsSection: React.FC = () => {
                   <button
                     onClick={handlePrev}
                     disabled={activeCardIndex === 0}
-                    className={`w-12 h-12 rounded-full border border-slate-600 flex items-center justify-center transition-colors cursor-pointer ${
-                      activeCardIndex === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-white/10'
+                    className={`w-12 h-12 rounded-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-transparent flex items-center justify-center transition-colors cursor-pointer shadow-sm ${
+                      activeCardIndex === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-slate-100 dark:hover:bg-white/10'
                     }`}
                   >
                     <div className="w-6 h-6 relative rotate-180 flex items-center justify-center">
@@ -696,13 +696,14 @@ export const NewArrivalsSection: React.FC = () => {
                         alt="Prev"
                         width={24}
                         height={24}
+                        className={activeCardIndex === 0 ? 'opacity-30 dark:invert-0 invert' : 'opacity-100 dark:invert-0 invert'}
                       />
                     </div>
                   </button>
                   <button
                     onClick={handleNext}
                     disabled={activeCardIndex === 3}
-                    className={`w-12 h-12 rounded-full bg-[#0582ff] flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`w-12 h-12 rounded-full bg-[#0582ff] flex items-center justify-center transition-colors cursor-pointer shadow-sm ${
                       activeCardIndex === 3 ? 'opacity-40 cursor-not-allowed' : 'hover:bg-blue-600'
                     }`}
                   >
@@ -724,14 +725,14 @@ export const NewArrivalsSection: React.FC = () => {
         {/* ============================================================ */}
         {/* MOBILE RESPONSIVE STACK (< lg - 4 CARDS) */}
         {/* ============================================================ */}
-        <div className="lg:hidden rounded-[12px] border border-[#449df6] bg-[#071324] p-6 relative overflow-hidden shadow-2xl mb-14">
+        <div className="lg:hidden rounded-[12px] border border-slate-200 dark:border-[#449df6] bg-slate-50 dark:bg-[#071324] p-6 relative overflow-hidden shadow-sm dark:shadow-2xl mb-14">
           <div className="flex flex-col gap-6">
             {NEW_ARRIVALS.map((item) => (
               <div
                 key={item.id}
-                className="w-full rounded-[14px] border border-[#449df6]/40 bg-[#0a172c] p-4 flex flex-col gap-4"
+                className="w-full rounded-[14px] border border-slate-200 dark:border-[#449df6]/40 bg-white dark:bg-[#0a172c] p-4 flex flex-col gap-4 shadow-sm"
               >
-                <div className="relative w-full h-[260px] rounded-[10px] overflow-hidden bg-[#071324]">
+                <div className="relative w-full h-[260px] rounded-[10px] overflow-hidden bg-slate-100 dark:bg-[#071324] border border-slate-200 dark:border-transparent">
                   <Image
                     src={item.image}
                     alt={item.name}
@@ -752,13 +753,13 @@ export const NewArrivalsSection: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="space-y-2 text-white">
+                <div className="space-y-2 text-slate-900 dark:text-white">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-2xl font-normal text-white">{item.name}</h3>
+                    <h3 className="text-2xl font-normal text-slate-900 dark:text-white">{item.name}</h3>
                     <span className="text-xl font-semibold text-[#0582ff]">${item.price}</span>
                   </div>
-                  <p className="text-sm text-slate-300 font-light">{item.category}</p>
-                  <p className="text-xs text-slate-400 font-light leading-relaxed">
+                  <p className="text-sm text-slate-600 dark:text-slate-300 font-light">{item.category}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-light leading-relaxed">
                     {item.description}
                   </p>
                 </div>
@@ -768,7 +769,7 @@ export const NewArrivalsSection: React.FC = () => {
         </div>
 
         {/* Big "Upgrade Your Tech" Flash Deal Banner Card from Figma (Node 58:74) */}
-        <div className="relative rounded-[12px] overflow-hidden min-h-[580px] border border-[#449df6]/50 bg-gradient-to-r from-[#03152c] to-[#042854] p-8 lg:p-14 flex flex-col lg:flex-row items-center justify-between gap-10 shadow-2xl mt-12">
+        <div className="keep-dark relative rounded-[12px] overflow-hidden min-h-[580px] border border-[#449df6]/50 bg-[#03152c] bg-gradient-to-r from-[#03152c] to-[#042854] p-8 lg:p-14 flex flex-col lg:flex-row items-center justify-between gap-10 shadow-2xl mt-12">
           {/* Background image overlay */}
           <div className="absolute inset-0 z-0">
             <Image

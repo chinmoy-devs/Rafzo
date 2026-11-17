@@ -43,7 +43,7 @@ const FEATURED_ITEMS: FeaturedItem[] = [
     category: 'audio',
     price: 129,
     originalPrice: 175,
-    badge: 'Tranding',
+    badge: 'Trending',
     badgeType: 'white',
     image: '/assets/figma/imgMagnificSleekBlackHeadphones88051.png',
   },
@@ -168,7 +168,7 @@ export const FeaturedProductsSection: React.FC = () => {
                 className={`relative px-5 py-2.5 rounded-[50px] text-base transition-colors font-medium cursor-pointer ${
                   activeFilter === f
                     ? 'text-white'
-                    : 'border border-[#566677] text-white hover:border-[#0582ff] hover:text-[#0582ff]'
+                    : 'border border-slate-300 dark:border-[#566677] text-slate-700 dark:text-white hover:border-[#0582ff] hover:text-[#0582ff] bg-white dark:bg-transparent shadow-sm dark:shadow-none'
                 }`}
               >
                 {/* Sliding active pill indicator (Framer Motion layoutId) */}
@@ -208,16 +208,16 @@ export const FeaturedProductsSection: React.FC = () => {
                 className="flex flex-col justify-between group cursor-pointer"
               >
                 {/* Image Frame with glowing blue border from Figma */}
-                <div className="relative h-[347px] rounded-[12px] border border-[#449df6] overflow-hidden p-4 flex items-center justify-center bg-[#071324] transition-all duration-300 group-hover:border-[#0582ff] group-hover:shadow-2xl group-hover:shadow-[#449df6]/25">
-                  {/* Background Texture from Figma */}
+                <div className="relative h-[347px] rounded-[12px] border border-slate-200 dark:border-[#449df6] overflow-hidden p-4 flex items-center justify-center bg-[#f8fafc] dark:bg-[#071324] transition-all duration-300 group-hover:border-[#0582ff] group-hover:shadow-2xl group-hover:shadow-[#449df6]/25">
+                  {/* Background Texture from Figma (subtle in dark mode, crisp clean light in light mode) */}
                   <div className="absolute inset-0 z-0">
                     <Image
                       src="/assets/figma/imgRectangle889.png"
                       alt="Card Background"
                       fill
-                      className="object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover opacity-0 dark:opacity-80 group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 hidden dark:block" />
                   </div>
 
                   {/* Top Badges */}
@@ -227,14 +227,14 @@ export const FeaturedProductsSection: React.FC = () => {
                         className={`px-3 py-1 rounded-[50px] text-xs font-medium tracking-wide shadow-md ${
                           item.badgeType === 'blue'
                             ? 'bg-[#0258b8] text-white'
-                            : 'bg-white text-black'
+                            : 'bg-white text-black border border-slate-200 dark:border-transparent'
                         }`}
                       >
                         {item.badge}
                       </span>
                     )}
                     {item.secondBadge && (
-                      <span className="px-3 py-1 rounded-[50px] text-xs font-medium tracking-wide bg-white text-black shadow-md ml-auto">
+                      <span className="px-3 py-1 rounded-[50px] text-xs font-medium tracking-wide bg-white text-black border border-slate-200 dark:border-transparent shadow-md ml-auto">
                         {item.secondBadge}
                       </span>
                     )}
@@ -258,7 +258,7 @@ export const FeaturedProductsSection: React.FC = () => {
 
                 {/* Bottom Information & Add to Cart Pill */}
                 <div className="pt-4 space-y-3">
-                  <div className="flex items-center justify-between text-white">
+                  <div className="flex items-center justify-between text-slate-900 dark:text-white">
                     <h3 className="text-[26px] font-normal tracking-wide capitalize">
                       {item.name}
                     </h3>
@@ -272,7 +272,7 @@ export const FeaturedProductsSection: React.FC = () => {
                       whileTap={{ scale: 0.94 }}
                       whileHover={{ scale: 1.03 }}
                       onClick={() => handleAdd(item)}
-                      className="inline-flex items-center gap-2.5 px-4 py-2 bg-white hover:bg-slate-100 text-[#020d18] rounded-[500px] text-base font-normal shadow-md hover:shadow-lg transition-all cursor-pointer group/btn"
+                      className="inline-flex items-center gap-2.5 px-4 py-2 border border-slate-300 dark:border-transparent bg-white hover:bg-slate-50 dark:bg-white dark:hover:bg-slate-100 text-slate-900 dark:text-[#020d18] rounded-[500px] text-base font-normal shadow-sm dark:shadow-md hover:shadow-md transition-all cursor-pointer group/btn"
                     >
                       <div className="w-5 h-5 relative">
                         <Image

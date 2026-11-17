@@ -311,13 +311,13 @@ export const ClientTestimonialSection: React.FC = () => {
 
           {/* ================= VIEW SWITCHER: INTERACTIVE DECK VS VIEW ALL ================= */}
           <div className="flex justify-center mb-6 sm:mb-7 max-w-6xl mx-auto">
-            <div className="inline-flex items-center p-1 rounded-full border border-blue-900/50 bg-[#071324] text-xs font-medium shadow-lg">
+            <div className="inline-flex items-center p-1 rounded-full border border-slate-200 dark:border-blue-900/50 bg-slate-100 dark:bg-[#071324] text-xs font-medium shadow-sm dark:shadow-lg">
               <button
                 onClick={() => setViewMode('interactive')}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors cursor-pointer ${
                   viewMode === 'interactive'
                     ? 'bg-[#0582ff] text-white font-semibold shadow-[0_0_14px_rgba(5,130,255,0.4)]'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Layers3 className="w-4 h-4" />
@@ -328,7 +328,7 @@ export const ClientTestimonialSection: React.FC = () => {
                 className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors cursor-pointer ${
                   viewMode === 'grid'
                     ? 'bg-[#0582ff] text-white font-semibold shadow-[0_0_14px_rgba(5,130,255,0.4)]'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Grid className="w-4 h-4" />
@@ -362,10 +362,10 @@ export const ClientTestimonialSection: React.FC = () => {
                         title={!isActive ? `${item.name} • ${item.product}` : undefined}
                         className={`relative rounded-2xl lg:rounded-3xl border transition-colors select-none cursor-pointer overflow-hidden ${
                           isActive
-                            ? 'flex-[5] min-w-[340px] border-[#449df6] bg-[#071324] p-5 lg:p-6 flex flex-col justify-between items-start gap-3 shadow-[0_0_30px_rgba(5,130,255,0.22)]'
+                            ? 'flex-[5] min-w-[340px] border-slate-200 dark:border-[#449df6] bg-white dark:bg-[#071324] p-5 lg:p-6 flex flex-col justify-between items-start gap-3 shadow-md dark:shadow-[0_0_30px_rgba(5,130,255,0.22)]'
                             : activeIndex === -1
-                            ? 'flex-1 min-w-[70px] max-w-[140px] border-blue-900/50 bg-[#071324]/90 hover:border-[#449df6]/60 p-3.5 lg:p-4 flex flex-col items-center justify-between group shadow-sm'
-                            : 'flex-1 min-w-[62px] lg:min-w-[76px] max-w-[105px] border-blue-900/40 bg-[#071324]/80 hover:border-[#449df6]/60 p-3.5 lg:p-4 flex flex-col items-center justify-between group shadow-sm'
+                            ? 'flex-1 min-w-[70px] max-w-[140px] border-slate-200 dark:border-blue-900/50 bg-slate-50 dark:bg-[#071324]/90 hover:border-[#0582ff] p-3.5 lg:p-4 flex flex-col items-center justify-between group shadow-sm'
+                            : 'flex-1 min-w-[62px] lg:min-w-[76px] max-w-[105px] border-slate-200 dark:border-blue-900/40 bg-slate-50 dark:bg-[#071324]/80 hover:border-[#0582ff] p-3.5 lg:p-4 flex flex-col items-center justify-between group shadow-sm'
                         }`}
                       >
                         {/* Figma Cyber Subtle Corner Dots on Active Card */}
@@ -386,14 +386,14 @@ export const ClientTestimonialSection: React.FC = () => {
                               initial={{ opacity: 0, y: -4 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ duration: 0.2 }}
-                              className="relative z-10 flex items-center justify-between w-full border-b border-blue-900/40 pb-2.5"
+                              className="relative z-10 flex items-center justify-between w-full border-b border-slate-200 dark:border-blue-900/40 pb-2.5"
                             >
                               <div className="flex items-center gap-2.5 flex-wrap">
-                                <span className="text-[11px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full border border-[#0582ff]/40 bg-[#0582ff]/15 text-[#449df6] flex items-center gap-1.5">
+                                <span className="text-[11px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full border border-[#0582ff]/40 bg-[#0582ff]/15 text-[#0582ff] dark:text-[#449df6] flex items-center gap-1.5">
                                   <CheckCircle2 className="w-3 h-3 text-[#0582ff]" />
                                   <span>{item.tag}</span>
                                 </span>
-                                <span className="text-xs text-slate-300 font-light truncate max-w-[200px] lg:max-w-xs">
+                                <span className="text-xs text-slate-600 dark:text-slate-300 font-light truncate max-w-[200px] lg:max-w-xs">
                                   {item.product}
                                 </span>
                               </div>
@@ -403,7 +403,7 @@ export const ClientTestimonialSection: React.FC = () => {
                                   e.stopPropagation();
                                   setActiveIndex(-1);
                                 }}
-                                className="w-7 h-7 rounded-full border border-blue-900/60 bg-blue-950/40 flex items-center justify-center text-slate-300 hover:text-[#449df6] hover:border-[#449df6] transition-colors cursor-pointer shrink-0"
+                                className="w-7 h-7 rounded-full border border-slate-300 dark:border-blue-900/60 bg-slate-100 dark:bg-blue-950/40 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#0582ff] hover:border-[#0582ff] transition-colors cursor-pointer shrink-0"
                                 title="Collapse"
                               >
                                 <Minus className="w-3.5 h-3.5" />
@@ -418,7 +418,7 @@ export const ClientTestimonialSection: React.FC = () => {
                               className="relative z-10 flex items-center gap-5 w-full flex-1 overflow-hidden my-2"
                             >
                               {/* Customer Portrait Frame with Figma Border */}
-                              <div className="relative w-[125px] lg:w-[145px] h-[160px] lg:h-[185px] min-h-[160px] rounded-xl overflow-hidden border border-[#449df6]/50 bg-[#020d18] shrink-0 shadow-lg">
+                              <div className="relative w-[125px] lg:w-[145px] h-[160px] lg:h-[185px] min-h-[160px] rounded-xl overflow-hidden border border-slate-200 dark:border-[#449df6]/50 bg-[#020d18] shrink-0 shadow-lg">
                                 <Image
                                   src={item.image}
                                   alt={item.name}
@@ -429,7 +429,7 @@ export const ClientTestimonialSection: React.FC = () => {
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
                                 <div className="absolute bottom-2 left-2 right-2 text-left pointer-events-none">
                                   <p className="text-white text-xs font-medium truncate">{item.name}</p>
-                                  <p className="text-[10px] text-slate-400 font-light truncate">{item.role}</p>
+                                  <p className="text-[10px] text-slate-300 dark:text-slate-400 font-light truncate">{item.role}</p>
                                 </div>
                               </div>
 
@@ -437,7 +437,7 @@ export const ClientTestimonialSection: React.FC = () => {
                               <div className="flex-1 flex flex-col justify-center gap-2 text-left overflow-y-auto pr-1">
                                 {/* Figma Quote Icon */}
                                 <div className="flex items-center gap-1">
-                                  <div className="w-4 h-4 relative opacity-80">
+                                  <div className="w-4 h-4 relative opacity-80 dark:invert-0 invert">
                                     <Image
                                       src="/assets/figma/imgMdiComma.svg"
                                       alt="Quote"
@@ -445,7 +445,7 @@ export const ClientTestimonialSection: React.FC = () => {
                                       height={16}
                                     />
                                   </div>
-                                  <div className="w-4 h-4 relative -ml-1.5 opacity-80">
+                                  <div className="w-4 h-4 relative -ml-1.5 opacity-80 dark:invert-0 invert">
                                     <Image
                                       src="/assets/figma/imgMdiComma.svg"
                                       alt="Quote"
@@ -455,7 +455,7 @@ export const ClientTestimonialSection: React.FC = () => {
                                   </div>
                                 </div>
 
-                                <p className="text-xs sm:text-sm lg:text-base font-light text-slate-100 leading-relaxed font-sans italic">
+                                <p className="text-xs sm:text-sm lg:text-base font-light text-slate-800 dark:text-slate-100 leading-relaxed font-sans italic">
                                   “{item.quote}”
                                 </p>
 
@@ -473,7 +473,7 @@ export const ClientTestimonialSection: React.FC = () => {
                                       </div>
                                     ))}
                                   </div>
-                                  <span className="text-xs text-slate-400 font-light">
+                                  <span className="text-xs text-slate-500 dark:text-slate-400 font-light">
                                     Reviewed {item.date}
                                   </span>
                                 </div>
@@ -484,7 +484,7 @@ export const ClientTestimonialSection: React.FC = () => {
                                     {item.bullets.map((bullet, bi) => (
                                       <span
                                         key={bi}
-                                        className="inline-flex items-center gap-1.5 text-[10px] text-slate-300 bg-blue-950/40 border border-blue-900/40 px-2 py-0.5 rounded-full font-light"
+                                        className="inline-flex items-center gap-1.5 text-[10px] text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-blue-950/40 border border-slate-200 dark:border-blue-900/40 px-2 py-0.5 rounded-full font-light"
                                       >
                                         <span className="w-1 h-1 rounded-full bg-[#0582ff]" />
                                         <span>{bullet}</span>
@@ -500,7 +500,7 @@ export const ClientTestimonialSection: React.FC = () => {
                           <>
                             {/* Top: Step Number & Star Rating Icon */}
                             <div className="flex flex-col items-center gap-1.5">
-                              <span className="font-mono text-sm font-semibold text-slate-400 group-hover:text-[#449df6] transition-colors">
+                              <span className="font-mono text-sm font-semibold text-slate-500 dark:text-slate-400 group-hover:text-[#0582ff] transition-colors">
                                 {item.step}
                               </span>
                               <div className="w-4 h-4 relative">
@@ -514,7 +514,7 @@ export const ClientTestimonialSection: React.FC = () => {
                             </div>
 
                             {/* Client Miniature Portrait */}
-                            <div className="relative w-9 h-9 min-h-[36px] rounded-full overflow-hidden border border-blue-900/50 group-hover:border-[#449df6] transition-colors shrink-0 my-1 shadow-sm">
+                            <div className="relative w-9 h-9 min-h-[36px] rounded-full overflow-hidden border border-slate-200 dark:border-blue-900/50 group-hover:border-[#0582ff] transition-colors shrink-0 my-1 shadow-sm">
                               <Image
                                 src={item.image}
                                 alt={item.name}
@@ -526,13 +526,13 @@ export const ClientTestimonialSection: React.FC = () => {
 
                             {/* Middle: Rotated Client Name */}
                             <div className="flex-1 flex items-center justify-center my-1">
-                              <span className="font-medium text-xs tracking-wider uppercase text-slate-400 group-hover:text-white transition-colors whitespace-nowrap [writing-mode:vertical-rl] rotate-180">
+                              <span className="font-medium text-xs tracking-wider uppercase text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors whitespace-nowrap [writing-mode:vertical-rl] rotate-180">
                                 {item.name}
                               </span>
                             </div>
 
                             {/* Bottom: Expand Plus Button */}
-                            <div className="w-8 h-8 rounded-full border border-blue-900/60 bg-blue-950/40 group-hover:border-[#449df6] group-hover:text-[#449df6] group-hover:bg-[#0582ff]/20 flex items-center justify-center text-slate-300 transition-colors">
+                            <div className="w-8 h-8 rounded-full border border-slate-300 dark:border-blue-900/60 bg-slate-100 dark:bg-blue-950/40 group-hover:border-[#0582ff] group-hover:text-[#0582ff] group-hover:bg-[#0582ff]/20 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors">
                               <Plus className="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-90" />
                             </div>
                           </>
@@ -563,15 +563,15 @@ export const ClientTestimonialSection: React.FC = () => {
                         }}
                         className={`rounded-2xl border transition-colors overflow-hidden ${
                           isActive
-                            ? 'border-[#449df6] bg-[#071324] p-5 shadow-[0_0_20px_rgba(5,130,255,0.2)]'
-                            : 'border-blue-900/50 bg-[#071324]/90 p-4 cursor-pointer hover:border-[#449df6]/50'
+                            ? 'border-slate-200 dark:border-[#449df6] bg-white dark:bg-[#071324] p-5 shadow-md dark:shadow-[0_0_20px_rgba(5,130,255,0.2)]'
+                            : 'border-slate-200 dark:border-blue-900/50 bg-slate-50 dark:bg-[#071324]/90 p-4 cursor-pointer hover:border-[#0582ff]'
                         }`}
                         onClick={() => setActiveIndex(isActive ? -1 : i)}
                       >
                         {/* Header Row */}
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
-                            <div className="relative w-10 h-10 rounded-full overflow-hidden border border-blue-900/50 bg-[#020d18] shrink-0">
+                            <div className="relative w-10 h-10 rounded-full overflow-hidden border border-slate-200 dark:border-blue-900/50 bg-[#020d18] shrink-0">
                               <Image
                                 src={item.image}
                                 alt={item.name}
@@ -582,14 +582,14 @@ export const ClientTestimonialSection: React.FC = () => {
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-mono text-xs font-semibold text-[#449df6]">
+                                <span className="font-mono text-xs font-semibold text-[#0582ff] dark:text-[#449df6]">
                                   {item.step}
                                 </span>
-                                <span className="font-medium text-white text-sm">
+                                <span className="font-medium text-slate-900 dark:text-white text-sm">
                                   {item.name}
                                 </span>
                               </div>
-                              <p className="text-xs text-slate-400 font-light truncate max-w-[190px]">
+                              <p className="text-xs text-slate-500 dark:text-slate-400 font-light truncate max-w-[190px]">
                                 {item.product}
                               </p>
                             </div>
@@ -598,8 +598,8 @@ export const ClientTestimonialSection: React.FC = () => {
                           <div
                             className={`w-8 h-8 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                               isActive
-                                ? 'border-[#449df6] bg-[#0582ff]/20 text-[#449df6]'
-                                : 'border-blue-900/60 bg-blue-950/40 text-slate-300'
+                                ? 'border-[#0582ff] bg-[#0582ff]/10 text-[#0582ff]'
+                                : 'border-slate-300 dark:border-blue-900/60 bg-slate-100 dark:bg-blue-950/40 text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             {isActive ? (
@@ -618,10 +618,10 @@ export const ClientTestimonialSection: React.FC = () => {
                               animate={{ opacity: 1, height: 'auto' }}
                               exit={{ opacity: 0, height: 0 }}
                               transition={{ duration: 0.22 }}
-                              className="pt-4 border-t border-blue-900/40 mt-4 space-y-3"
+                              className="pt-4 border-t border-slate-200 dark:border-blue-900/40 mt-4 space-y-3"
                             >
                               <div className="flex items-center justify-between">
-                                <span className="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full border border-[#0582ff]/40 bg-[#0582ff]/15 text-[#449df6]">
+                                <span className="text-[10px] font-semibold tracking-wider uppercase px-2.5 py-0.5 rounded-full border border-[#0582ff]/40 bg-[#0582ff]/15 text-[#0582ff] dark:text-[#449df6]">
                                   {item.tag}
                                 </span>
                                 <div className="flex items-center gap-1">
@@ -638,11 +638,11 @@ export const ClientTestimonialSection: React.FC = () => {
                                 </div>
                               </div>
 
-                              <p className="text-xs sm:text-sm text-slate-200 font-light leading-relaxed italic">
+                              <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-light leading-relaxed italic">
                                 “{item.quote}”
                               </p>
 
-                              <p className="text-[11px] text-slate-400 font-light">
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 font-light">
                                 Reviewed {item.date} • {item.role}
                               </p>
                             </motion.div>
@@ -667,19 +667,19 @@ export const ClientTestimonialSection: React.FC = () => {
               {CLIENT_TESTIMONIALS.map((item) => (
                 <div
                   key={item.step}
-                  className="rounded-2xl border border-blue-900/50 bg-[#071324] p-5 lg:p-6 flex flex-col justify-between hover:border-[#449df6]/60 transition-colors group shadow-sm hover:shadow-[0_0_20px_rgba(5,130,255,0.15)] relative overflow-hidden"
+                  className="rounded-2xl border border-slate-200 dark:border-blue-900/50 bg-white dark:bg-[#071324] p-5 lg:p-6 flex flex-col justify-between hover:border-[#0582ff] dark:hover:border-[#449df6]/60 transition-colors group shadow-sm hover:shadow-md dark:hover:shadow-[0_0_20px_rgba(5,130,255,0.15)] relative overflow-hidden"
                 >
                   {/* Figma subtle corner dots */}
-                  <div className="absolute top-2 left-2 w-1.5 h-1.5 rounded-full bg-[#449df6]/60" />
-                  <div className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[#449df6]/60" />
-                  <div className="absolute bottom-2 left-2 w-1.5 h-1.5 rounded-full bg-[#449df6]/60" />
-                  <div className="absolute bottom-2 right-2 w-1.5 h-1.5 rounded-full bg-[#449df6]/60" />
+                  <div className="absolute top-2 left-2 w-1.5 h-1.5 rounded-full bg-[#0582ff]/40 dark:bg-[#449df6]/60" />
+                  <div className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-[#0582ff]/40 dark:bg-[#449df6]/60" />
+                  <div className="absolute bottom-2 left-2 w-1.5 h-1.5 rounded-full bg-[#0582ff]/40 dark:bg-[#449df6]/60" />
+                  <div className="absolute bottom-2 right-2 w-1.5 h-1.5 rounded-full bg-[#0582ff]/40 dark:bg-[#449df6]/60" />
 
                   <div>
                     {/* Header Row: Avatar + Name + Step */}
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-3">
-                        <div className="relative w-10 h-10 rounded-full overflow-hidden border border-blue-900/50 shrink-0">
+                        <div className="relative w-10 h-10 rounded-full overflow-hidden border border-slate-200 dark:border-blue-900/50 shrink-0">
                           <Image
                             src={item.image}
                             alt={item.name}
@@ -689,12 +689,12 @@ export const ClientTestimonialSection: React.FC = () => {
                           />
                         </div>
                         <div>
-                          <h4 className="text-sm font-medium text-white">{item.name}</h4>
-                          <p className="text-[11px] text-slate-400 font-light">{item.role}</p>
+                          <h4 className="text-sm font-medium text-slate-900 dark:text-white">{item.name}</h4>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-light">{item.role}</p>
                         </div>
                       </div>
 
-                      <span className="font-mono text-xs font-bold text-[#449df6]">
+                      <span className="font-mono text-xs font-bold text-[#0582ff] dark:text-[#449df6]">
                         {item.step}
                       </span>
                     </div>
@@ -713,12 +713,12 @@ export const ClientTestimonialSection: React.FC = () => {
                       ))}
                     </div>
 
-                    <p className="text-xs sm:text-sm text-slate-300 font-light leading-relaxed mb-4 italic">
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-light leading-relaxed mb-4 italic">
                       “{item.quote}”
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-blue-900/40 flex items-center justify-between text-[11px] text-slate-400">
+                  <div className="pt-3 border-t border-slate-200 dark:border-blue-900/40 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                     <span className="truncate max-w-[180px]">{item.product}</span>
                     <span>{item.date}</span>
                   </div>

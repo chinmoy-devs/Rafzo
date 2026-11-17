@@ -11,7 +11,7 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section className="relative w-full bg-[#020d18] overflow-hidden lg:h-[943px]">
+    <section className="hero-banner relative w-full bg-[#020d18] overflow-hidden lg:h-[943px]">
       {/* 1. Background Cyber Blue Pillars Backdrop (Figma node 42:733) */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <Image
@@ -80,7 +80,7 @@ export const HeroSection: React.FC = () => {
           <div className="mt-7">
             <Link
               href="#featured"
-              className="h-[55px] px-8 bg-white hover:bg-slate-100 text-black font-semibold text-[16px] rounded-full flex items-center justify-center shadow-lg transition-all active:scale-95"
+              className="cta-btn h-[55px] px-8 bg-white hover:bg-slate-100 text-black font-semibold text-[16px] rounded-full flex items-center justify-center shadow-lg transition-all active:scale-95"
             >
               Shop Electronics
             </Link>
@@ -88,7 +88,7 @@ export const HeroSection: React.FC = () => {
         </div>
 
         {/* Right Floating "Eco Friendly Approach" Card (Figma node 48:28: x=1038, y=431, w=311 -> 91px from right edge) */}
-        <div className="absolute right-6 xl:right-[91px] top-[431px] w-[311px] h-[176px] bg-white rounded-[10px] p-5 shadow-2xl flex justify-between items-center z-20 group cursor-pointer hover:scale-105 transition-transform duration-300">
+        <div className="eco-card absolute right-6 xl:right-[91px] top-[431px] w-[311px] h-[176px] bg-white rounded-[10px] p-5 shadow-2xl flex justify-between items-center z-20 group cursor-pointer hover:scale-105 transition-transform duration-300">
           <div className="flex flex-col justify-between h-full py-1">
             <h4 className="text-[25px] font-medium text-black uppercase leading-[1.21] tracking-tight font-sans">
               Eco Friendly <br /> Approach
@@ -152,7 +152,7 @@ export const HeroSection: React.FC = () => {
           <div className="pt-2 flex justify-center">
             <Link
               href="#featured"
-              className="h-[50px] px-8 bg-white hover:bg-slate-100 text-black font-semibold text-base rounded-full inline-flex items-center justify-center shadow-lg active:scale-95"
+              className="cta-btn h-[50px] px-8 bg-white hover:bg-slate-100 text-black font-semibold text-base rounded-full inline-flex items-center justify-center shadow-lg active:scale-95"
             >
               Shop Electronics
             </Link>
@@ -171,7 +171,7 @@ export const HeroSection: React.FC = () => {
         </div>
 
         {/* Responsive Eco Card */}
-        <div className="w-full max-w-[311px] h-[160px] bg-white rounded-[10px] p-5 shadow-2xl flex justify-between items-center text-left">
+        <div className="eco-card w-full max-w-[311px] h-[160px] bg-white rounded-[10px] p-5 shadow-2xl flex justify-between items-center text-left">
           <div className="flex flex-col justify-between h-full py-1">
             <h4 className="text-[20px] font-medium text-black uppercase leading-[1.2]">
               Eco Friendly <br /> Approach
