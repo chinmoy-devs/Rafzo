@@ -10,7 +10,7 @@ export const ToastNotification: React.FC = () => {
   const added = notification?.startsWith('Added') && notification.endsWith('cart');
 
   return (
-    <div role="status" className="fixed z-50 bottom-4 inset-x-4 sm:bottom-6 sm:right-6 sm:left-auto pointer-events-none flex justify-center">
+    <div role="status" className="toast-place fixed z-50 bottom-4 inset-x-4 sm:bottom-6 sm:right-6 sm:left-auto pointer-events-none flex justify-center">
       <AnimatePresence mode="popLayout">
         {notification && !isCartOpen && (
           <motion.div

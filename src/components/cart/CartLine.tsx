@@ -2,9 +2,11 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/context/CartContext';
+import { findProduct, productPath } from '@/lib/data/catalog';
 import { CartItem } from '@/lib/types';
 import { EASE_OUT, usePrefersReducedMotion } from '@/lib/motion/hooks';
 import { Digit } from '@/components/motion/Countdown';
@@ -29,10 +31,12 @@ const paletteOf = (item: CartItem) => PALETTES[[...lineKey(item)].reduce((sum, c
 export const isPhoto = (src: string) => /imgRectangle|^https?:/.test(src);
 
 export function CartLine({ item, compact = false }: { item: CartItem; compact?: boolean }) {
-  const { updateQuantity, removeFromCart } = useCart();
+  const { updateQuantity, removeFromCart, setIsCartOpen } = useCart();
   const reduced = usePrefersReducedMotion();
   const { product, quantity, selectedColor } = item;
   const photo = isPhoto(product.thumbnail);
+  // Carts saved before the products had pages can hold names without one
+  const href = findProduct(product.slug) && productPath(product.slug);
 
   return (
     <motion.li
@@ -46,11 +50,20 @@ export function CartLine({ item, compact = false }: { item: CartItem; compact?: 
     >
       <div className={`cart-line-image ${photo ? 'overflow-hidden rounded-[18px]' : ''}`}>
         <Image src={product.thumbnail} alt="" fill sizes="220px" className={photo ? 'object-cover' : 'object-contain cart-line-cutout'} />
+        {href && <Link href={href} tabIndex={-1} aria-hidden="true" onClick={() => setIsCartOpen(false)} className="absolute inset-0 z-10" />}
       </div>
 
       <div className={`min-w-0 grid gap-x-4 gap-y-3 ${compact ? '' : 'sm:grid-cols-[1fr_auto]'}`}>
         <div className="min-w-0">
-          <h2 className={`font-semibold tracking-[-0.03em] leading-tight text-balance ${compact ? 'text-lg' : 'text-[clamp(20px,2.2vw,32px)]'}`}>{product.name}</h2>
+          <h2 className={`font-semibold tracking-[-0.03em] leading-tight text-balance ${compact ? 'text-lg' : 'text-[clamp(20px,2.2vw,32px)]'}`}>
+            {href ? (
+              <Link href={href} onClick={() => setIsCartOpen(false)} className="hover:underline underline-offset-4 decoration-2">
+                {product.name}
+              </Link>
+            ) : (
+              product.name
+            )}
+          </h2>
           <p className="palette-soft mt-1 text-base">
             {selectedColor && selectedColor !== 'Default' && `${selectedColor}, `}
             <Money value={product.price} /> each

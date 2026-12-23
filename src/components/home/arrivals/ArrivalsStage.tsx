@@ -8,25 +8,18 @@ import { Plus, ArrowRight, Star } from 'lucide-react';
 import { Magnetic } from '@/components/motion/Pointer';
 import { clamp, ease, seg } from '@/lib/film/math';
 import { useStageProgress } from '@/lib/motion/hooks';
-import { Palette, vars } from '../palette';
+import { CatalogProduct, productPath } from '@/lib/data/catalog';
+import { vars } from '../palette';
 import { useBlendedPalette, useStory } from '../useStory';
 import './arrivals.css';
 
 /** The colours of each product are taken from its photo. */
-export interface NewArrivalItem extends Palette {
-  id: string;
-  name: string;
-  /** The name as it is set on the stage. */
-  lines: string[];
-  category: string;
-  price: number;
-  ratingCount: string;
-  image: string;
-  description: string;
+export interface NewArrivalItem extends CatalogProduct {
   /** Slides the photo inside a closed bar so that its subject stays in view (share of the photo width). */
   shift: number;
-  cutout?: boolean;
 }
+
+const BarLink = motion.create(Link);
 
 function Bar({
   item,
@@ -49,15 +42,20 @@ function Bar({
   const y = useTransform(entrance, (e) => `${(1 - seg(e, 0.2 + index * 0.07, 0.75 + index * 0.08, ease.out)) * 110}%`);
 
   return (
-    <motion.button
-      type="button"
-      onClick={onSelect}
-      aria-label={`Show ${item.name}`}
-      aria-pressed={open}
+    <BarLink
+      href={productPath(item.slug)}
+      draggable={false}
+      // A closed bar opens first; the open one leads to its product
+      onClick={(e) => {
+        if (open || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        onSelect();
+      }}
+      aria-label={open ? `See ${item.name}` : `Show ${item.name}`}
       className="arrivals-bar"
       style={{ y, ...vars({ '--w': w, '--h': h, '--shift': item.shift }) }}
     >
-      {item.cutout ? (
+      {!item.photo ? (
         <>
           <span className="arrivals-photo arrivals-cutout" />
           <span className="arrivals-phone">
@@ -76,7 +74,7 @@ function Bar({
       <span aria-hidden="true" className="arrivals-tag">
         {item.name}
       </span>
-    </motion.button>
+    </BarLink>
   );
 }
 
@@ -88,19 +86,21 @@ function Details({ item, index, open, position }: { item: NewArrivalItem; index:
   return (
     <>
       <motion.p aria-hidden={!open} style={{ opacity, y }} className="col-start-1 row-start-1 text-base lg:text-xl font-medium">
-        {item.category}
+        {item.label}
       </motion.p>
-      <motion.h3 aria-hidden={!open} className="arrivals-name !row-start-2" style={vars({ '--d': d })}>
-        <span className="sr-only">{item.name}</span>
-        {item.lines.map((line, l) => (
-          <span key={line} aria-hidden="true" className="arrivals-line">
-            {[...line].map((letter, i) => (
-              <b key={i} style={vars({ '--i': i + l * 4 })}>
-                {letter}
-              </b>
-            ))}
-          </span>
-        ))}
+      <motion.h3 aria-hidden={!open} className={`arrivals-name !row-start-2 ${open ? '' : 'pointer-events-none'}`} style={vars({ '--d': d })}>
+        <Link href={productPath(item.slug)} tabIndex={open ? undefined : -1} className="block w-fit">
+          <span className="sr-only">{item.name}</span>
+          {item.lines.map((line, l) => (
+            <span key={line} aria-hidden="true" className="arrivals-line">
+              {[...line].map((letter, i) => (
+                <b key={i} style={vars({ '--i': i + l * 4 })}>
+                  {letter}
+                </b>
+              ))}
+            </span>
+          ))}
+        </Link>
       </motion.h3>
       <motion.div aria-hidden={!open} style={{ opacity, y }} className="col-start-1 row-start-3 pt-2 lg:pt-5 space-y-2 lg:space-y-4">
         <p className="palette-soft text-sm lg:text-lg leading-relaxed max-w-[27em]">{item.description}</p>
@@ -108,7 +108,7 @@ function Details({ item, index, open, position }: { item: NewArrivalItem; index:
           {Array.from({ length: 5 }, (_, i) => (
             <Star key={i} size={16} fill="currentColor" strokeWidth={0} aria-hidden="true" style={{ color: 'var(--accent)' }} />
           ))}
-          <span className="palette-soft ml-2">{item.ratingCount}</span>
+          <span className="palette-soft ml-2">({item.ratingCount})</span>
         </div>
       </motion.div>
     </>
@@ -165,7 +165,7 @@ export function ArrivalsStage({ items, onAdd }: { items: NewArrivalItem[]; onAdd
           <div className="arrivals-bars flex-1 lg:flex-none min-h-0 lg:w-[56%]">
             {items.map((item, i) => (
               <Bar
-                key={item.id}
+                key={item.slug}
                 item={item}
                 index={i}
                 open={i === active}
@@ -179,7 +179,7 @@ export function ArrivalsStage({ items, onAdd }: { items: NewArrivalItem[]; onAdd
           <div className="lg:flex-1 min-w-0 flex flex-col justify-end">
             <div className="grid items-end">
               {items.map((item, i) => (
-                <Details key={item.id} item={item} index={i} open={i === active} position={position} />
+                <Details key={item.slug} item={item} index={i} open={i === active} position={position} />
               ))}
             </div>
 

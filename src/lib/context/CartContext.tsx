@@ -101,7 +101,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       );
 
       if (existingIndex > -1) {
-        return prevCart.map((item, i) => (i === existingIndex ? { ...item, quantity: item.quantity + quantity } : item));
+        return prevCart.map((item, i) => (i === existingIndex ? { ...item, quantity: Math.min(item.quantity + quantity, product.stock) } : item));
       } else {
         return [...prevCart, { product, quantity, selectedColor }];
       }

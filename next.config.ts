@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // The products have one address
+  redirects: async () => [{ source: '/shop/:slug', destination: '/products/:slug', permanent: true }],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

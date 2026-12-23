@@ -12,143 +12,32 @@ import { Reveal } from '@/components/motion/Reveal';
 import { BestSellingBentoSection } from '@/components/home/BestSellingBentoSection';
 import { smoothScrollTo } from '@/lib/motion/smoothScroll';
 import { useCart } from '@/lib/context/CartContext';
-import { Product } from '@/lib/types';
+import { CatalogProduct, getProduct, productPath, toCartProduct } from '@/lib/data/catalog';
 import {
   Check,
   CheckCircle2,
   ChevronDown
 } from 'lucide-react';
 
-interface ShopProduct {
+interface ShopProduct extends CatalogProduct {
   id: string;
-  name: string;
   category: string;
-  price: number;
-  originalPrice?: number;
-  badge?: string;
-  badgePosition?: 'top-left' | 'top-right';
-  badgeStyle?: 'sale' | 'trending';
-  image: string;
-  colors?: string[];
-  sizes?: string[];
-  inStock?: boolean;
+  sizes: string[];
 }
+
+const card = (id: string, slug: string, category: string, sizes: string[]): ShopProduct => ({ ...getProduct(slug), id, category, sizes });
 
 // Exactly 9 products matching the 3x3 grid in Figma node 94:2 / 97:534
 const GRID_PRODUCTS: ShopProduct[] = [
-  // Row 1
-  {
-    id: 'prod-p1',
-    name: 'Smartphones',
-    category: 'Smartphones',
-    price: 799,
-    badge: '25% OFF',
-    badgePosition: 'top-left',
-    badgeStyle: 'sale',
-    image: '/assets/figma/imgImage55.png',
-    colors: ['Blue', 'White'],
-    sizes: ['Large', 'Medium'],
-    inStock: true,
-  },
-  {
-    id: 'prod-p2',
-    name: 'Laptops',
-    category: 'Laptop',
-    price: 999,
-    image: '/assets/figma/imgImage56.png',
-    colors: ['White', 'Red'],
-    sizes: ['Large'],
-    inStock: true,
-  },
-  {
-    id: 'prod-p3',
-    name: 'Headphones',
-    category: 'Headphone',
-    price: 129,
-    badge: 'Trending',
-    badgePosition: 'top-right',
-    badgeStyle: 'trending',
-    image: '/assets/figma/imgMagnificSleekBlackHeadphones88051.png',
-    colors: ['Blue', 'Green'],
-    sizes: ['Medium', 'Small'],
-    inStock: false,
-  },
-
-  // Row 2
-  {
-    id: 'prod-p4',
-    name: 'Smartphones',
-    category: 'Smartphones',
-    price: 799,
-    badge: '25% OFF',
-    badgePosition: 'top-left',
-    badgeStyle: 'sale',
-    image: '/assets/figma/imgImage55.png',
-    colors: ['Blue', 'White'],
-    sizes: ['Large'],
-    inStock: true,
-  },
-  {
-    id: 'prod-p5',
-    name: 'Laptops',
-    category: 'Laptop',
-    price: 999,
-    image: '/assets/figma/imgImage56.png',
-    colors: ['White', 'Red'],
-    sizes: ['Medium'],
-    inStock: true,
-  },
-  {
-    id: 'prod-p6',
-    name: 'Headphones',
-    category: 'Headphone',
-    price: 129,
-    badge: 'Trending',
-    badgePosition: 'top-right',
-    badgeStyle: 'trending',
-    image: '/assets/figma/imgMagnificSleekBlackHeadphones88051.png',
-    colors: ['Blue', 'Green'],
-    sizes: ['Small'],
-    inStock: false,
-  },
-
-  // Row 3
-  {
-    id: 'prod-p7',
-    name: 'Smartphones',
-    category: 'Smartphones',
-    price: 799,
-    badge: '25% OFF',
-    badgePosition: 'top-left',
-    badgeStyle: 'sale',
-    image: '/assets/figma/imgImage55.png',
-    colors: ['Blue', 'White'],
-    sizes: ['Large'],
-    inStock: true,
-  },
-  {
-    id: 'prod-p8',
-    name: 'Laptops',
-    category: 'Laptop',
-    price: 999,
-    image: '/assets/figma/imgImage56.png',
-    colors: ['White', 'Red'],
-    sizes: ['Medium'],
-    inStock: true,
-  },
-  {
-    id: 'prod-p9',
-    name: 'Headphones',
-    category: 'Headphone',
-    price: 129,
-    badge: 'Trending',
-    badgePosition: 'top-right',
-    badgeStyle: 'trending',
-    image: '/assets/figma/imgMagnificSleekBlackHeadphones88051.png',
-    colors: ['Blue', 'Green'],
-    sizes: ['Large', 'Medium'],
-    inStock: false,
-  },
+  card('prod-p1', 'smartphones', 'Smartphones', ['Large', 'Medium']),
+  card('prod-p2', 'laptops', 'Laptop', ['Large']),
+  card('prod-p3', 'headphones', 'Headphone', ['Medium', 'Small']),
+  card('prod-p4', 'smartphones', 'Smartphones', ['Large']),
+  card('prod-p5', 'laptops', 'Laptop', ['Medium']),
+  card('prod-p6', 'headphones', 'Headphone', ['Small']),
+  card('prod-p7', 'smartphones', 'Smartphones', ['Large']),
+  card('prod-p8', 'laptops', 'Laptop', ['Medium']),
+  card('prod-p9', 'headphones', 'Headphone', ['Large', 'Medium']),
 ];
 
 // Category names come from the products, so a new product brings its own filter
@@ -176,10 +65,10 @@ const matches = (p: ShopProduct, f: Filters, query: string) => {
   const q = query.trim().toLowerCase();
   return (
     (!q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)) &&
-    (!f.stock.length || f.stock.includes(p.inStock ? 'in' : 'out')) &&
+    (!f.stock.length || f.stock.includes(p.stock > 0 ? 'in' : 'out')) &&
     (!f.categories.length || f.categories.includes(p.category)) &&
-    (!f.colour || !!p.colors?.includes(f.colour)) &&
-    (!f.size || !!p.sizes?.includes(f.size))
+    (!f.colour || p.colors.some(({ name }) => name === f.colour)) &&
+    (!f.size || p.sizes.includes(f.size))
   );
 };
 
@@ -251,30 +140,7 @@ export default function ShopPage() {
     GRID_PRODUCTS.filter((p) => matches(p, { ...filters, ...option }, searchQuery)).length;
 
   const handleAddToCart = (p: ShopProduct) => {
-    const productItem: Product = {
-      _id: p.id,
-      name: p.name,
-      slug: p.name.toLowerCase().replace(/\s+/g, '-'),
-      tagline: p.badge || 'Rafzo Techmart',
-      price: p.price,
-      originalPrice: p.originalPrice || p.price,
-      discountPercentage: p.originalPrice
-        ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100)
-        : (p.badge === '25% OFF' ? 25 : 0),
-      category: p.category,
-      brand: 'Rafzo',
-      rating: 4.8,
-      reviewsCount: 320,
-      stock: p.inStock ? 20 : 0,
-      images: [p.image],
-      thumbnail: p.image,
-      description: `High performance ${p.name} from Rafzo Official Collection.`,
-      highlights: ['Official Warranty', 'Express Delivery'],
-      specs: {},
-      colors: [{ name: 'Default', hex: '#0582ff' }],
-    };
-
-    addToCart(productItem, 1);
+    addToCart(toCartProduct(p));
     setAddedIds((prev) => ({ ...prev, [p.id]: true }));
     setTimeout(() => {
       setAddedIds((prev) => ({ ...prev, [p.id]: false }));
@@ -505,7 +371,7 @@ export default function ShopPage() {
                 >
                   {/* Card Image Box with Blue Flare Background from Figma Node 96:21 */}
                   <TiltCard className="relative rounded-[12px]">
-                    <div className="relative w-full h-[320px] sm:h-[347px] rounded-[12px] border border-[#449df6] overflow-hidden bg-[#071324] p-6 flex items-center justify-center shadow-md group-hover:border-[#0582ff] transition-all duration-300">
+                    <Link href={productPath(prod.slug)} draggable={false} tabIndex={-1} aria-hidden="true" className="relative w-full h-[320px] sm:h-[347px] rounded-[12px] border border-[#449df6] overflow-hidden bg-[#071324] p-6 flex items-center justify-center shadow-md group-hover:border-[#0582ff] transition-all duration-300">
                       {/* Background flare image from Figma: imgRectangle889.png */}
                       <div className="absolute inset-0 pointer-events-none select-none">
                         <Image
@@ -518,17 +384,16 @@ export default function ShopPage() {
                       </div>
 
                       {/* Corner Badges matching Figma Node 96:23 & 96:51 */}
-                      {prod.badge && prod.badgePosition === 'top-left' && (
-                        <span className="absolute top-4 left-4 z-10 px-3.5 py-1 rounded-[50px] bg-[#0258b8] text-white text-sm font-normal tracking-wide shadow-sm">
-                          {prod.badge}
+                      {prod.badges?.map((badge) => (
+                        <span
+                          key={badge}
+                          className={`absolute top-4 z-10 px-3.5 py-1 rounded-[50px] text-sm font-normal tracking-wide shadow-sm ${
+                            badge === 'Trending' ? 'right-4 bg-white text-black' : 'left-4 bg-[#0258b8] text-white'
+                          }`}
+                        >
+                          {badge}
                         </span>
-                      )}
-
-                      {prod.badge && prod.badgePosition === 'top-right' && (
-                        <span className="absolute top-4 right-4 z-10 px-3.5 py-1 rounded-[50px] bg-white text-black text-sm font-normal tracking-wide shadow-sm">
-                          {prod.badge}
-                        </span>
-                      )}
+                      ))}
 
                       {/* Center Product Image */}
                       <TiltLayer depth={36} className="relative w-full h-[220px] sm:h-[240px] z-10">
@@ -540,13 +405,15 @@ export default function ShopPage() {
                           className="object-contain group-hover:scale-110 transition-transform duration-700 ease-out"
                         />
                       </TiltLayer>
-                    </div>
+                    </Link>
                   </TiltCard>
 
                   {/* Title & Price on the SAME LINE from Figma Node 96:26 */}
                   <div className="flex items-center justify-between px-1">
                     <h3 className="text-2xl font-normal text-slate-900 dark:text-white capitalize tracking-tight font-sans">
-                      {prod.name}
+                      <Link href={productPath(prod.slug)} className="hover:underline underline-offset-4">
+                        {prod.name}
+                      </Link>
                     </h3>
                     <span className="text-xl font-medium text-[#0582ff]">
                       ${prod.price}
@@ -557,10 +424,10 @@ export default function ShopPage() {
                   <button
                     type="button"
                     onClick={() => handleAddToCart(prod)}
-                    disabled={!prod.inStock}
+                    disabled={prod.stock === 0}
                     className="disabled:pointer-events-none disabled:shadow-none disabled:border-transparent disabled:bg-[#e9edf2] dark:disabled:bg-[#0d1b2d] disabled:text-[#55637a] dark:disabled:text-[#a9b8cb] w-fit py-2.5 px-4 rounded-[50px] border border-[#f0f0f0] dark:border-slate-700/80 hover:border-[#0258b8] bg-[#f9f9f9] dark:bg-[#071324] hover:bg-[#0258b8] dark:hover:bg-[#0582ff] text-slate-900 dark:text-white hover:text-white font-normal text-base flex items-center justify-center gap-2.5 transition-all cursor-pointer shadow-sm active:scale-95 group/btn"
                   >
-                    {!prod.inStock ? (
+                    {prod.stock === 0 ? (
                       'Out of Stock'
                     ) : addedIds[prod.id] ? (
                       <>
