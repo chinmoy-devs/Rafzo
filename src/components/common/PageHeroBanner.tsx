@@ -1,9 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ChevronRight } from 'lucide-react';
+import { motion, useTransform } from 'framer-motion';
+import { useStageProgress } from '@/lib/motion/hooks';
+import { TextReveal } from '@/components/motion/TextReveal';
 
 interface BreadcrumbItem {
   label: string;
@@ -14,36 +17,46 @@ interface PageHeroBannerProps {
   title: string;
   breadcrumbs: BreadcrumbItem[];
   subtitle?: string;
-  arrowSeparator?: boolean;
 }
 
 export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
   title,
   breadcrumbs,
   subtitle,
-  arrowSeparator = false,
 }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const progress = useStageProgress(ref, ['start 72px', 'end start'], 0);
+  const backdropY = useTransform(progress, [0, 1], ['0%', '30%']);
+  const backdropScale = useTransform(progress, [0, 1], [1.05, 1.3]);
+  const contentY = useTransform(progress, [0, 1], [0, 110]);
+  const contentOpacity = useTransform(progress, [0, 0.75], [1, 0]);
+
   return (
-    <div className="hero-banner relative w-full h-[300px] sm:h-[360px] lg:h-[420px] overflow-hidden bg-[#020d18] border-b border-[#449df6]/20">
+    <div ref={ref} className="hero-banner banner-dark-surface relative w-full h-[240px] sm:h-[300px] lg:h-[340px] overflow-hidden !bg-[#020d18]">
       {/* Background Image from Figma imgImage68 */}
       <div className="absolute inset-0 pointer-events-none select-none">
-        <Image
-          src="/assets/figma/imgImage68.png"
-          alt="Hero Background"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center opacity-70"
-        />
+        <motion.div className="absolute inset-0" style={{ y: backdropY, scale: backdropScale }}>
+          <Image
+            src="/assets/figma/imgImage68.png"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center opacity-70"
+          />
+        </motion.div>
         {/* Dark cyber gradient overlays */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#020d18] via-[#020d18]/70 to-[#020d18]/40" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#0582ff]/15 via-transparent to-transparent" />
       </div>
 
-      {/* Content Container (1200px max container aligned with Figma) */}
-      <div className="max-w-[1200px] h-full mx-auto px-6 relative z-10 flex flex-col justify-center">
+      {/* Content Container */}
+      <motion.div
+        style={{ y: contentY, opacity: contentOpacity }}
+        className="max-w-[1440px] h-full mx-auto px-6 lg:px-[84px] relative z-10 flex flex-col justify-center"
+      >
         {/* Breadcrumb row */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 mb-3 text-sm">
+        <nav aria-label="Breadcrumb" className="hero-fade flex items-center gap-3 mb-4 text-sm sm:text-base">
           {breadcrumbs.map((crumb, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
             return (
@@ -51,25 +64,21 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
                 {crumb.href && !isLast ? (
                   <Link
                     href={crumb.href}
-                    className="text-[#0582ff] hover:underline transition-colors font-medium capitalize"
+                    className="!text-[#0582ff] hover:underline transition-colors font-medium capitalize tracking-wide"
                   >
                     {crumb.label}
                   </Link>
                 ) : (
                   <span
-                    className={`font-medium capitalize ${
-                      isLast ? 'text-white' : 'text-[#0582ff]'
+                    className={`font-medium capitalize tracking-wide ${
+                      isLast ? '!text-white' : '!text-[#0582ff]'
                     }`}
                   >
                     {crumb.label}
                   </span>
                 )}
                 {!isLast && (
-                  arrowSeparator ? (
-                    <span className="text-white font-normal select-none mx-0.5">→</span>
-                  ) : (
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                  )
+                  <ChevronRight className="w-4 h-4 !text-[#0582ff] shrink-0" />
                 )}
               </React.Fragment>
             );
@@ -77,16 +86,14 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
         </nav>
 
         {/* Page Title */}
-        <h1 className="text-3xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-white capitalize drop-shadow-[0_4px_20px_rgba(5,130,255,0.25)]">
-          {title}
-        </h1>
+        <TextReveal as="h1" text={title} className="text-4xl sm:text-6xl lg:text-[70px] font-medium tracking-tight !text-white" />
 
         {subtitle && (
           <p className="mt-3 max-w-xl text-sm sm:text-base text-slate-300 font-normal leading-relaxed">
             {subtitle}
           </p>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 };

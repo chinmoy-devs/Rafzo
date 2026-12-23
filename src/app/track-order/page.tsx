@@ -1,277 +1,219 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
+import { Check, Download, Search } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { PageHeroBanner } from '@/components/common/PageHeroBanner';
-import { Printer, Check, X } from 'lucide-react';
+import { isPhoto, lineKey } from '@/components/cart/CartLine';
+import { ReceiptTotals } from '@/components/cart/Receipt';
+import { TextReveal } from '@/components/motion/TextReveal';
+import { Journey } from '@/components/track/Journey';
+import { useCart } from '@/lib/context/CartContext';
+import { ORDER_STEPS, SAMPLE_ORDER, deliveryDay, findOrder, formatDay } from '@/lib/cart/orders';
+import { Order, PAYMENTS, SHIPPING, formatMoney } from '@/lib/cart/pricing';
+import { useMediaQuery } from '@/lib/motion/hooks';
 
-export default function OrderTrackingPage() {
-  // Stage state: 1 = Placed, 2 = Packed, 3 = In Transit (Figma default), 4 = Delivered
-  const [activeStep, setActiveStep] = useState<number>(3);
-  const [invoiceOpen, setInvoiceOpen] = useState<boolean>(false);
-
-  // Exact data from Figma "Order Tracking" Artboard (node 122:1408)
-  const orderData = {
-    orderNumber: '#2315482546',
-    orderPlaced: 'Feb 20, 2025',
-    orderDelivered: 'Feb 22,2025',
-    noOfItems: '2 Item',
-    status: activeStep === 4 ? 'Delivered' : activeStep === 3 ? 'In Transit' : activeStep === 2 ? 'Order Packed' : 'Order Placed',
-    trackingOrderId: '#1025400025',
-  };
-
-  // 4 Stepper nodes from Figma
-  const steps = [
-    { num: 1, title: 'Order Placed', date: 'Feb 20ᵗʰ 2025' },
-    { num: 2, title: 'Order Packed', date: 'Feb 20ᵗʰ 2025' },
-    { num: 3, title: 'In Transit', date: 'Feb 20ᵗʰ 2025' },
-    { num: 4, title: 'Order Delivered', date: 'Feb 20ᵗʰ 2025' },
-  ];
+function OrderView({ order }: { order: Order }) {
+  const wide = useMediaQuery('(min-width: 768px)');
+  const step = order.steps.length;
+  const delivered = step === ORDER_STEPS.length;
+  const due = formatDay(deliveryDay(order));
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#020d18] text-slate-900 dark:text-white flex flex-col transition-colors duration-200">
+    <>
+      <section aria-label="Shipment progress" className="journey-panel no-print">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 px-6 pt-7 md:px-10 md:pt-10">
+          <div>
+            <p className="text-lg font-medium">{order === SAMPLE_ORDER ? 'Sample order' : `Order ${order.id}`}</p>
+            <h2 className="mt-1 text-[clamp(38px,5vw,72px)] font-semibold tracking-[-0.05em] leading-none">{ORDER_STEPS[step - 1]}</h2>
+          </div>
+          <p className="text-lg md:text-xl font-medium">{delivered ? `Delivered on ${formatDay(order.steps[step - 1])}` : `Arrives by ${due}`}</p>
+        </div>
+        <div className="md:mt-3">
+          <Journey key={order.id} step={step} layout={wide ? 'wide' : 'tall'} />
+        </div>
+        <ol className="grid gap-4 px-6 pb-8 md:grid-cols-4 md:gap-0 md:px-0 md:pb-10 md:text-center">
+          {ORDER_STEPS.map((title, i) => {
+            const date = order.steps[i];
+            return (
+              <li key={title} aria-current={i === step - 1 ? 'step' : undefined} className="flex items-start gap-3 md:flex-col md:items-center md:px-3">
+                <span
+                  className={`grid place-items-center shrink-0 w-9 h-9 rounded-full text-base font-semibold ${date ? 'bg-[var(--driven)] !text-white' : 'border-2 border-current'}`}
+                  aria-hidden="true"
+                >
+                  {date ? <Check size={19} /> : i + 1}
+                </span>
+                <span className="leading-snug">
+                  <span className="block text-lg font-semibold">{title}</span>
+                  <span className="block text-base">
+                    {date
+                      ? new Date(date).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+                      : i === ORDER_STEPS.length - 1
+                        ? `Estimated ${due}`
+                        : 'Not yet'}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <div className="mt-4 lg:mt-6 grid lg:grid-cols-[1fr_400px] gap-4 lg:gap-6 items-start">
+        <section aria-label="Items in this shipment" className="buy-panel no-print min-w-0">
+          <h2 className="text-[26px] font-semibold tracking-[-0.03em]">Items in this shipment</h2>
+          <ul className="mt-6 space-y-3">
+            {order.items.map((item) => (
+              <li key={lineKey(item)} className="flex items-center gap-3 sm:gap-4 p-3 pr-4 sm:pr-5 rounded-[20px] bg-[var(--field)]">
+                <span className="relative shrink-0 w-[64px] h-[64px] sm:w-[88px] sm:h-[88px] rounded-[14px] bg-white overflow-hidden">
+                  <Image src={item.product.thumbnail} alt="" fill sizes="88px" className={isPhoto(item.product.thumbnail) ? 'object-cover' : 'object-contain p-1.5'} />
+                </span>
+                <span className="flex-1 min-w-0 leading-snug sm:flex sm:items-center sm:justify-between sm:gap-4">
+                  <span className="block min-w-0">
+                    <span className="block text-lg font-semibold break-words">{item.product.name}</span>
+                    <span className="block text-base">Qty: {item.quantity}</span>
+                  </span>
+                  <span className="block mt-1 sm:mt-0 text-lg font-semibold tabular-nums">{formatMoney(item.product.price * item.quantity)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <dl className="mt-7 grid sm:grid-cols-2 gap-5 text-[17px] leading-relaxed">
+            <div>
+              <dt className="font-semibold">Delivery address</dt>
+              <dd>{order.address}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Shipping Method</dt>
+              <dd>
+                {SHIPPING[order.shipping].label}, {SHIPPING[order.shipping].days}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section aria-label="Invoice" className="receipt min-w-0">
+          <h2 className="mb-5 text-2xl font-semibold tracking-[-0.03em]">Order Details</h2>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[17px]">
+            {[
+              ['Order ID', order.id],
+              ['Date', formatDay(order.placedAt)],
+              ['Payment', PAYMENTS[order.payment]],
+            ].map(([label, value]) => (
+              <React.Fragment key={label}>
+                <dt>{label}</dt>
+                <dd className="text-right font-semibold tabular-nums">{value}</dd>
+              </React.Fragment>
+            ))}
+          </dl>
+          {/* On paper the items and the address belong to the invoice */}
+          <div className="hidden print:block mt-5 space-y-2 text-[17px]">
+            <p>
+              {order.name && `${order.name}, `}
+              {order.address}
+            </p>
+            {order.items.map((item) => (
+              <p key={lineKey(item)} className="flex justify-between gap-4">
+                <span>
+                  {item.quantity} × {item.product.name}
+                </span>
+                <span>{formatMoney(item.product.price * item.quantity)}</span>
+              </p>
+            ))}
+          </div>
+          <div className="receipt-rule my-5" />
+          <ReceiptTotals totals={order.totals} />
+          <button type="button" onClick={() => window.print()} className="buy-button receipt-button mt-6 no-print">
+            <Download size={20} aria-hidden="true" />
+            Download Invoice
+          </button>
+        </section>
+      </div>
+    </>
+  );
+}
+
+export default function OrderTrackingPage() {
+  const { orders, isCartReady } = useCart();
+  const [picked, setPicked] = useState<Order | null>(null);
+  const [number, setNumber] = useState('');
+  const [contact, setContact] = useState('');
+  const [error, setError] = useState('');
+  const order = picked ?? orders[0] ?? null;
+
+  const track = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!number.trim() || !contact.trim()) {
+      setError('Enter the order number and your email or phone');
+      return;
+    }
+    const found = findOrder(orders, number, contact);
+    setError(found ? '' : 'No order matches these on this device. Check both, or open this page where you placed the order.');
+    if (found) setPicked(found);
+  };
+
+  return (
+    <div className="track-page min-h-screen bg-white dark:bg-[#020d18] flex flex-col">
       <Header activeNav="shop" />
 
-      {/* Hero Banner with Figma 1:1 Breadcrumb (Home → Order Tracking) & Title */}
-      <PageHeroBanner
-        title="Order Tracking"
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Order Tracking' },
-        ]}
-        arrowSeparator={true}
-      />
-
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-24 sm:pb-32 lg:pb-36">
-        {/* ========================================================= */}
-        {/* SECTION 1: Order Details & Download Invoice (Figma Frame) */}
-        {/* ========================================================= */}
-        <section>
-          {/* Header row: Order Details on left, Download Invoice on right */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <h2 className="text-2xl sm:text-[32px] font-medium leading-[39px] text-black dark:text-white capitalize">
-              Order Details
-            </h2>
-
-            <button
-              type="button"
-              onClick={() => setInvoiceOpen(true)}
-              className="w-full sm:w-[191px] h-[52px] sm:h-[60px] rounded-[40px] bg-[#0258B8] hover:bg-[#024a9e] text-white text-[16px] font-medium leading-[19px] capitalize flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 shrink-0 keep-dark"
-            >
-              Download Invoice
-            </button>
-          </div>
-
-          {/* Line 86: 1px Dashed Divider from Figma */}
-          <div className="w-full border-b border-dashed border-[#B3B9C0] dark:border-slate-700 my-6 sm:my-8" />
-
-          {/* 5 Stats Metadata Columns (Frame 2085666545) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-8 lg:gap-12">
-            {/* 1. Order Number */}
-            <div>
-              <span className="text-[14px] sm:text-[16px] leading-[19px] text-[#5B6066] dark:text-slate-400 font-normal mb-2.5 sm:mb-[18px] block capitalize">
-                Order number
-              </span>
-              <p className="text-[16px] sm:text-[18px] leading-[22px] font-medium text-black dark:text-white capitalize">
-                {orderData.orderNumber}
-              </p>
-            </div>
-
-            {/* 2. Order Placed */}
-            <div>
-              <span className="text-[14px] sm:text-[16px] leading-[19px] text-[#5B6066] dark:text-slate-400 font-normal mb-2.5 sm:mb-[18px] block capitalize">
-                Order Placed
-              </span>
-              <p className="text-[16px] sm:text-[18px] leading-[22px] font-medium text-black dark:text-white capitalize">
-                {orderData.orderPlaced}
-              </p>
-            </div>
-
-            {/* 3. Order Delivered */}
-            <div>
-              <span className="text-[14px] sm:text-[16px] leading-[19px] text-[#5B6066] dark:text-slate-400 font-normal mb-2.5 sm:mb-[18px] block capitalize">
-                Order Delivered
-              </span>
-              <p className="text-[16px] sm:text-[18px] leading-[22px] font-medium text-black dark:text-white capitalize">
-                {orderData.orderDelivered}
-              </p>
-            </div>
-
-            {/* 4. No Of Items (Figma literal: No Of Iteams) */}
-            <div>
-              <span className="text-[14px] sm:text-[16px] leading-[19px] text-[#5B6066] dark:text-slate-400 font-normal mb-2.5 sm:mb-[18px] block capitalize">
-                No Of Iteams
-              </span>
-              <p className="text-[16px] sm:text-[18px] leading-[22px] font-medium text-black dark:text-white capitalize">
-                {orderData.noOfItems}
-              </p>
-            </div>
-
-            {/* 5. Status */}
-            <div>
-              <span className="text-[14px] sm:text-[16px] leading-[19px] text-[#5B6066] dark:text-slate-400 font-normal mb-2.5 sm:mb-[18px] block capitalize">
-                Status
-              </span>
-              <p className="text-[16px] sm:text-[18px] leading-[22px] font-medium text-black dark:text-white capitalize">
-                {activeStep === 4 ? 'Delivered' : orderData.status}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* ========================================================= */}
-        {/* SECTION 2: Order Tracking Sub-heading & Order ID         */}
-        {/* ========================================================= */}
-        <section className="mt-14 sm:mt-20 lg:mt-[90px]">
-          {/* Header Row: Order Tracking on left, Order ID on right */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 sm:mb-8">
-            <h3 className="text-2xl sm:text-[32px] font-normal leading-[39px] text-black dark:text-white">
-              Order Tracking
-            </h3>
-            <span className="text-xl sm:text-[32px] font-normal leading-[39px] text-black dark:text-white">
-              Order ID: {orderData.trackingOrderId}
-            </span>
-          </div>
-
-          {/* Stepper Card (Frame 2085666547) */}
-          <div className="w-full min-h-[191px] bg-white dark:bg-[#041221] border border-[#C9D1DA] dark:border-slate-800 rounded-[16px] p-6 sm:p-10 lg:p-[48px] relative transition-colors shadow-sm">
-            <div className="relative">
-              {/* Horizontal Connecting Progress Line running through node centers (center of 32px node = 16px) */}
-              <div className="absolute top-[16px] left-[12.5%] right-[12.5%] h-[1.5px] bg-[#C9D1DA] dark:bg-slate-700 z-0">
-                {/* Active connecting line up to current active step */}
-                <motion.div
-                  className="h-full bg-[#0258B8]"
-                  initial={false}
-                  animate={{
-                    width: `${((activeStep - 1) / (steps.length - 1)) * 100}%`,
-                  }}
-                  transition={{ duration: 0.5, ease: 'easeInOut' }}
-                />
+      <main className="buy flex-1 w-full max-w-[1440px] mx-auto px-5 lg:px-20 pb-24 lg:pb-32">
+        <div className="no-print grid xl:grid-cols-[1fr_640px] gap-x-12 gap-y-8 items-end pt-10 lg:pt-14 pb-8 lg:pb-10">
+          <TextReveal as="h1" text="Track Order" className="buy-title xl:!text-[min(6.4vw,100px)]" />
+          <form onSubmit={track} noValidate>
+            <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end">
+              <div className="buy-field">
+                <label htmlFor="order-number" className="block mb-2 text-base font-medium">
+                  Order Number
+                </label>
+                <input id="order-number" value={number} onChange={(e) => setNumber(e.target.value)} autoComplete="off" aria-describedby="track-error" />
               </div>
-
-              {/* 4 Nodes Grid */}
-              <div className="grid grid-cols-4 relative z-10">
-                {steps.map((step) => {
-                  const isCompleted = step.num <= activeStep;
-
-                  return (
-                    <div
-                      key={step.num}
-                      onClick={() => setActiveStep(step.num)}
-                      className="flex flex-col items-center text-center cursor-pointer group"
-                      title={`Click to preview stage ${step.num}: ${step.title}`}
-                    >
-                      {/* Node Circle: 32px x 32px */}
-                      <motion.div
-                        whileHover={{ scale: 1.15 }}
-                        whileTap={{ scale: 0.95 }}
-                        className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-[18px] transition-colors ${
-                          isCompleted
-                            ? 'bg-[#0258B8] text-white shadow-[0_2px_10px_rgba(2,88,184,0.35)]'
-                            : 'bg-white dark:bg-[#041221] text-black dark:text-white border border-[#E4E8EC] dark:border-slate-700'
-                        }`}
-                      >
-                        {step.num}
-                      </motion.div>
-
-                      {/* Title: 16px, 500 weight, #000000 / white */}
-                      <span className="text-[14px] sm:text-[16px] font-medium leading-[19px] text-black dark:text-white mt-3 sm:mt-4 block capitalize">
-                        {step.title}
-                      </span>
-
-                      {/* Date: 18px, 500 weight, #0258B8 */}
-                      <span className="text-[14px] sm:text-[18px] font-medium leading-[22px] text-[#0258B8] mt-1 block">
-                        {step.date}
-                      </span>
-                    </div>
-                  );
-                })}
+              <div className="buy-field">
+                <label htmlFor="order-contact" className="block mb-2 text-base font-medium">
+                  Email / Phone
+                </label>
+                <input id="order-contact" value={contact} onChange={(e) => setContact(e.target.value)} autoComplete="email" aria-describedby="track-error" />
               </div>
+              <button type="submit" className="buy-button">
+                <Search size={20} aria-hidden="true" />
+                Track Parcel
+              </button>
             </div>
-          </div>
-        </section>
-      </main>
+            <p id="track-error" role="status" className="mt-2 text-base text-[var(--error)] empty:hidden">
+              {error}
+            </p>
+          </form>
+        </div>
 
-      {/* Tax Invoice Modal Preview triggered when clicking "Download Invoice" */}
-      <AnimatePresence>
-        {invoiceOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              className="w-full max-w-xl bg-white dark:bg-[#041221] rounded-3xl border border-slate-200 dark:border-[#449df6]/40 p-6 sm:p-8 space-y-6 shadow-2xl text-slate-900 dark:text-white"
-            >
-              <div className="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#0258B8]/10 flex items-center justify-center text-[#0258B8]">
-                    <Printer className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-lg text-black dark:text-white">Tax Invoice</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Rafzo Electronics Mart LLC</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setInvoiceOpen(false)}
-                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-3 text-sm">
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                  <span>Invoice Number:</span>
-                  <span className="font-mono font-bold text-black dark:text-white">INV-2025-0892</span>
-                </div>
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                  <span>Order Reference:</span>
-                  <span className="font-bold text-black dark:text-white">{orderData.orderNumber}</span>
-                </div>
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                  <span>Order Date:</span>
-                  <span className="font-bold text-black dark:text-white">{orderData.orderPlaced}</span>
-                </div>
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                  <span>No Of Items:</span>
-                  <span className="font-bold text-black dark:text-white">{orderData.noOfItems}</span>
-                </div>
-                <div className="flex justify-between text-slate-600 dark:text-slate-400">
-                  <span>Status:</span>
-                  <span className="font-bold text-[#0258B8]">{orderData.status}</span>
-                </div>
-                <div className="border-t border-slate-200 dark:border-slate-800 pt-3 flex justify-between">
-                  <span className="font-semibold text-black dark:text-white">Total Amount:</span>
-                  <span className="text-lg font-bold text-[#0258B8]">$1,758.99</span>
-                </div>
-              </div>
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="flex-1 py-3 rounded-full bg-[#0258B8] hover:bg-[#024a9e] text-white font-medium text-sm transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm keep-dark"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>Print / Save PDF</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInvoiceOpen(false)}
-                  className="px-6 py-3 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-            </motion.div>
+        {orders.length > 1 && (
+          <div className="no-print flex flex-wrap gap-2 mb-4" role="group" aria-label="Your orders">
+            {orders.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                aria-pressed={o === order}
+                onClick={() => setPicked(o)}
+                className="h-11 px-5 rounded-full text-base font-medium tabular-nums cursor-pointer bg-[var(--surface)] aria-pressed:bg-[var(--ink)] aria-pressed:text-[var(--field)]"
+              >
+                {o.id}
+              </button>
+            ))}
           </div>
         )}
-      </AnimatePresence>
+
+        {!isCartReady ? (
+          <div className="min-h-[60svh]" />
+        ) : order ? (
+          <OrderView order={order} />
+        ) : (
+          <div className="buy-panel min-h-[44svh] flex flex-col items-center justify-center gap-6 text-center">
+            <p className="text-[clamp(26px,3vw,40px)] font-semibold tracking-[-0.04em] leading-tight text-balance">No orders on this device yet</p>
+            <button type="button" onClick={() => setPicked(SAMPLE_ORDER)} className="buy-button">
+              See a sample order
+            </button>
+          </div>
+        )}
+      </main>
 
       <Footer />
     </div>

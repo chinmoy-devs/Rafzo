@@ -1,0 +1,137 @@
+/* New arrivals: four photo bars. The open one lends its colours to the whole stage. */
+
+.arrivals {
+  --thin: clamp(34px, 5.3vw, 84px);
+  --gap: clamp(6px, 0.8vw, 12px);
+  --r: clamp(12px, 1.5vw, 22px);
+}
+
+/* Bars */
+.arrivals-bars {
+  container-type: size;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gap);
+}
+.arrivals-bar {
+  --wide: calc(100cqw - 3 * (var(--thin) + var(--gap)));
+  position: relative;
+  flex: none;
+  width: calc(var(--thin) + var(--w) * (var(--wide) - var(--thin)));
+  height: calc(var(--h) * 100cqh);
+  cursor: pointer;
+}
+.arrivals-bar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: var(--r);
+}
+.arrivals-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--r);
+  /* Seen until the photo has loaded */
+  background: color-mix(in srgb, var(--accent) 45%, var(--bg));
+}
+/* Always as large as an open bar, so opening uncovers the photo instead of stretching it.
+   In a closed, shorter bar it sits lower, which keeps the subject in view */
+.arrivals-photo > div {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--wide);
+  height: 100cqh;
+  transform: translate(
+      calc(-50% + (1 - var(--w)) * var(--shift) * var(--wide)),
+      calc((1 - var(--h)) * 78%)
+    )
+    scale(calc(1.14 - 0.14 * var(--w)));
+  transform-origin: 50% 60%;
+}
+.arrivals-photo::after,
+.arrivals-phone::after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.55) 55%, rgb(0 0 0 / 0.72));
+  opacity: calc(1 - var(--w) * 1.6);
+}
+.arrivals-bar:hover .arrivals-photo > div {
+  filter: brightness(1.08);
+}
+/* The phone is a cutout: it stands in front of its panel and, once open, grows out of the top */
+.arrivals-cutout {
+  background: linear-gradient(200deg, #5cb8ff 0%, #0582ff 42%, #0248a0 100%);
+}
+.arrivals-phone {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(calc(var(--w) * -40%) 0 0 0 round var(--r));
+}
+.arrivals-phone > div {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(var(--wide) * 1.1);
+  height: 100cqh;
+  transform-origin: 50% 100%;
+  transform: translate(-50%, calc((1 - var(--h)) * 90%)) scale(calc(0.8 + 0.27 * var(--w)));
+}
+.arrivals-tag {
+  position: absolute;
+  z-index: 1;
+  bottom: 18px;
+  left: 50%;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  white-space: nowrap;
+  font-size: clamp(12px, 1.1vw, 16px);
+  font-weight: 500;
+  color: #fff;
+  opacity: calc(1 - var(--w) * 4);
+}
+
+/* Name: letters roll through a mask. --d is 0 when this product is the open one */
+.arrivals-name {
+  grid-area: 1 / 1;
+  font: 600 clamp(42px, 6.1vw, 104px) / 0.98 var(--font-geist-sans), 'Segoe UI', sans-serif;
+  letter-spacing: -0.045em;
+}
+.arrivals-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.05em 0.06em 0.05em 0;
+  white-space: pre;
+}
+.arrivals-line > b {
+  display: inline-block;
+  font-weight: inherit;
+  transform: translateY(
+    calc(
+      clamp(0, (0 - var(--d) - 0.25 + var(--i) * 0.015) / 0.5, 1) * 112% -
+      clamp(0, (var(--d) - 0.04 - var(--i) * 0.015) / 0.45, 1) * 112%
+    )
+  );
+}
+
+/* Price: every digit rolls to the next product's digit */
+.arrivals-price {
+  display: flex;
+  height: 1em;
+  overflow: hidden;
+  color: var(--accent);
+  font: 600 clamp(38px, 4.2vw, 68px) / 1 var(--font-geist-sans), 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+.arrivals-price > span {
+  display: block;
+  width: calc(var(--digit, 1) * 0.6em);
+  transform: translateY(calc(var(--roll) * -1em));
+}
+.arrivals-price i {
+  display: block;
+  height: 1em;
+  font-style: normal;
+}

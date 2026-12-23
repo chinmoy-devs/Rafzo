@@ -1,0 +1,182 @@
+/* Uses the colours, letter and button of the contact page (contact.css) */
+.mail.admin {
+  margin-top: 0;
+  min-height: 100svh;
+}
+.admin-notice { padding: 40svh 24px 0; text-align: center; font-size: 19px; font-weight: 500; }
+.admin-logo { position: relative; display: block; width: 116px; height: 44px; }
+.admin-logo-large { width: 170px; height: 64px; }
+
+/* ---------- Login ---------- */
+.admin-login {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 32px;
+  padding: 32px 20px;
+}
+.letter.admin-door { width: min(100%, 520px); margin: 0; }
+.admin-enter:hover svg { transform: translateX(5px); }
+
+/* ---------- Messages: the list on the left, the open letter on the right ---------- */
+.admin-desk {
+  height: 100svh;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(340px, 430px) minmax(0, 1fr);
+  gap: 0 20px;
+  padding: 0 20px 20px;
+}
+.admin-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+}
+.admin-icon,
+.admin-out {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 99px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.admin-out { padding: 0 18px; }
+.admin-icon:hover,
+.admin-out:hover { background: color-mix(in srgb, var(--ink) 13%, transparent); }
+html.light .admin-sun,
+html.dark .admin-moon { display: none; }
+.admin :is(a, button):focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }
+
+.admin-list,
+.admin-letter {
+  position: relative;
+  min-height: 0;
+  background: var(--paper);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.admin-list { display: flex; flex-direction: column; }
+.admin-tools { display: grid; gap: 18px; padding: 26px 24px 16px; border-bottom: 1px solid color-mix(in srgb, var(--rule) 55%, transparent); }
+.admin-search { position: relative; }
+.admin-search svg { position: absolute; left: 16px; top: 14px; pointer-events: none; }
+.admin-search input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px 0 46px;
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+}
+.admin-search input::placeholder { color: color-mix(in srgb, var(--ink) 68%, var(--paper)); opacity: 1; }
+.admin .admin-search input:focus-visible { outline: 2px solid var(--mark); outline-offset: 0; border-color: var(--mark); }
+.admin-tabs { display: flex; gap: 6px; }
+.admin-tabs a { padding: 8px 16px; border-radius: 99px; font-size: 17px; font-weight: 600; }
+.admin-tabs a:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.admin-tabs a[aria-current] { background: var(--ink); color: var(--paper); }
+.admin-tabs span { margin-left: 5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.admin-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.admin-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 14px;
+  width: 100%;
+  padding: 17px 24px;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.4;
+  cursor: pointer;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 40%, transparent);
+}
+.admin .admin-row:focus-visible { outline-offset: -4px; }
+.admin-row:hover { background: color-mix(in srgb, var(--stage) 18%, var(--paper)); }
+.admin-row[aria-current] { background: color-mix(in srgb, var(--stage) 42%, var(--paper)); }
+.admin-row > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-row time { font-size: 16px; }
+.admin-row-subject,
+.admin-row-text { grid-column: 1 / -1; }
+.admin-row-text { color: color-mix(in srgb, var(--ink) 74%, var(--paper)); font-size: 16px; }
+.admin-row-new .admin-row-name,
+.admin-row-new .admin-row-subject { font-weight: 700; }
+.admin-row-new .admin-row-name::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: #ff7a4d;
+}
+
+.admin-letter {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(44px, 5vw, 72px) clamp(22px, 5vw, 76px);
+}
+.admin-subject {
+  max-width: 20ch;
+  font-size: clamp(34px, 4.2vw, 64px);
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.admin-subject:focus { outline: none; }
+.admin-sender {
+  display: grid;
+  grid-template-columns: repeat(2, fit-content(50%));
+  gap: 18px 64px;
+  margin-top: 36px;
+}
+.admin-sender dt { font-size: 16px; }
+.admin-sender dd { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.admin-sender a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.admin-text {
+  max-width: 68ch;
+  margin-top: 40px;
+  font-size: 20px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 48px; }
+.admin-quiet {
+  min-height: 56px;
+  padding: 0 24px;
+  border: 1px solid var(--rule);
+  border-radius: 99px;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-quiet:hover { border-color: currentColor; }
+.admin-danger { color: var(--error); }
+.admin-back { display: none; align-items: center; gap: 9px; min-height: 44px; margin-bottom: 20px; font-size: 17px; font-weight: 600; cursor: pointer; }
+.admin-empty { display: grid; place-items: center; border-radius: 14px; border: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent); }
+
+/* One thing at a time. The list stays underneath, so it keeps its place. */
+@media (max-width: 1023px) {
+  .admin-desk { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); padding: 0 10px 10px; }
+  .admin-bar { height: 68px; padding: 0 8px; }
+  .admin-list,
+  .admin-letter { grid-area: 2 / 1; }
+  .admin-reading .admin-list { visibility: hidden; }
+  .admin-letter { padding-top: 32px; }
+  .admin-back { display: inline-flex; }
+  .admin-empty { display: none; }
+  .admin-tools { padding: 22px 18px 14px; }
+  .admin-row { padding: 16px 18px; }
+}
+@media (max-width: 639px) {
+  .admin-sender { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}

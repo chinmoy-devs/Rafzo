@@ -1,0 +1,57 @@
+/* New Arrivals opening: photos fly out of the distance, past the headline and the viewer. */
+.arrivals-intro {
+  height: 250svh;
+  color: #0f172a;
+}
+html.dark .arrivals-intro {
+  color: #fff;
+}
+.arrivals-intro-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 540px;
+  overflow: clip;
+  display: grid;
+  place-items: center;
+  /* Ends in the colour of the first product, so the next stage follows without a seam */
+  --from: #ffffff;
+  --to: #c3daec;
+  background: color-mix(in srgb, var(--to) calc(var(--p) * 100%), var(--from));
+}
+html.dark .arrivals-intro-stage {
+  --from: #020d18;
+  --to: #0b1c2c;
+}
+.arrivals-intro-space {
+  position: absolute;
+  inset: 0;
+  perspective: 1000px;
+  perspective-origin: calc(50% + var(--look-x) * 9%) calc(50% + var(--look-y) * 9%);
+}
+.arrivals-intro-tile {
+  /* Distance: 0 is the size it was made for, 620 is just before the lens */
+  --z: clamp(-1050, (var(--p) - var(--at)) * 4200, 620);
+  position: absolute;
+  left: calc(50% + var(--x) * 1vw);
+  top: calc(50% + var(--y) * 1svh);
+  width: calc(var(--w) * 1vw);
+  aspect-ratio: var(--ratio);
+  border-radius: 22px;
+  opacity: min(clamp(0, (var(--z) + 1050) / 450, 1), clamp(0, (620 - var(--z)) / 240, 1));
+  transform: translate(-50%, -50%) translateZ(calc(var(--z) * 1px)) rotate(calc(var(--turn) * 1deg));
+  will-change: transform, opacity;
+}
+@media (max-width: 1023px) {
+  .arrivals-intro-tile {
+    left: calc(50% + var(--x) * 0.95vw);
+    top: calc(50% + var(--y) * 1.3svh);
+    width: calc(var(--w) * 1.9vw);
+    border-radius: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrivals-intro {
+    height: 100svh;
+  }
+}

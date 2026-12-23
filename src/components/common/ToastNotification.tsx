@@ -1,27 +1,35 @@
 'use client';
 
 import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useCart } from '@/lib/context/CartContext';
-import { CheckCircle2, ShoppingBag } from 'lucide-react';
+import { EASE_OUT } from '@/lib/motion/hooks';
 
 export const ToastNotification: React.FC = () => {
-  const { notification, setIsCartOpen } = useCart();
-
-  if (!notification) return null;
+  const { notification, setIsCartOpen, isCartOpen } = useCart();
+  const added = notification?.startsWith('Added') && notification.endsWith('cart');
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 animate-bounce duration-700">
-      <div className="flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#0f172a]/95 text-white border border-cyan-400/50 shadow-2xl shadow-cyan-500/20 backdrop-blur-md">
-        <CheckCircle2 className="w-5 h-5 text-cyan-400 shrink-0" />
-        <span className="text-xs font-semibold">{notification}</span>
-        <button
-          onClick={() => setIsCartOpen(true)}
-          className="ml-2 text-xs font-bold text-cyan-400 hover:text-cyan-300 underline flex items-center gap-1"
-        >
-          <ShoppingBag className="w-3.5 h-3.5" />
-          <span>View Cart</span>
-        </button>
-      </div>
+    <div role="status" className="fixed z-50 bottom-4 inset-x-4 sm:bottom-6 sm:right-6 sm:left-auto pointer-events-none flex justify-center">
+      <AnimatePresence mode="popLayout">
+        {notification && !isCartOpen && (
+          <motion.div
+            key={notification}
+            initial={{ y: 90, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 60, opacity: 0 }}
+            transition={{ duration: 0.45, ease: EASE_OUT }}
+            className="pointer-events-auto flex items-center gap-4 min-h-14 pl-6 pr-2 py-2 rounded-full bg-[#ffe14d] text-[#201a00] text-base font-medium shadow-[0_12px_36px_rgba(2,13,24,0.25)]"
+          >
+            <span className={added ? '' : 'pr-4'}>{notification}</span>
+            {added && (
+              <button type="button" onClick={() => setIsCartOpen(true)} className="shrink-0 h-10 px-5 rounded-full bg-[#201a00] !text-white font-semibold cursor-pointer">
+                View Cart
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

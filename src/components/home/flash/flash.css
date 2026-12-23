@@ -1,0 +1,44 @@
+/* Flash sale: the seconds fill the screen, then the camera backs off and they turn out to be a watch. */
+.flash {
+  --watch: 72svh;
+}
+@media (min-width: 1024px) {
+  .flash {
+    --watch: 124svh;
+  }
+}
+.flash-watch {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: var(--watch);
+  aspect-ratio: 650 / 1310;
+  margin: calc(var(--watch) / -2) 0 0 calc(var(--watch) * -0.248);
+}
+/* Same place and shape as the glass in the picture (design/3d/watch.ts) */
+.flash-glass {
+  position: absolute;
+  left: 14.8%;
+  top: 28.65%;
+  width: 70.4%;
+  height: 42.7%;
+}
+.flash-iris {
+  position: absolute;
+  inset: 1.5%;
+  border-radius: 24% / 20%;
+  background: #050504;
+}
+.flash-time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  font: 600 calc(var(--watch) * 0.122) / 1.06 var(--font-geist-sans), 'Segoe UI', sans-serif;
+  letter-spacing: -0.02em;
+  color: #fffbe6;
+}
+.flash-time > span:last-child {
+  color: #ffe14d;
+}

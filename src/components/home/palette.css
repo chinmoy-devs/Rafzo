@@ -1,0 +1,20 @@
+/* Colours that belong to one product: a light set and a dark set, picked by the theme. */
+.palette {
+  --bg: var(--bg-dark);
+  --ink: var(--ink-dark);
+  --accent: var(--accent-dark);
+  background: var(--bg);
+  color: var(--ink);
+}
+html.light .palette {
+  --bg: var(--bg-light);
+  --ink: var(--ink-light);
+  --accent: var(--accent-light);
+}
+.palette-soft {
+  color: color-mix(in srgb, var(--ink) 80%, var(--bg));
+}
+.palette-button {
+  background: var(--ink);
+  color: var(--bg);
+}

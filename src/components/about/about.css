@@ -1,0 +1,228 @@
+.about-title {
+  font-family: var(--font-geist-sans);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 0.96;
+}
+
+/* ---------- Unboxing ---------- */
+.unbox {
+  --stage: #0a6fdc;
+  --glow: rgba(255, 233, 130, 0.75);
+  position: relative;
+  height: 420svh;
+  background: var(--stage);
+  color: #fff;
+}
+html.dark .unbox {
+  --stage: #062a5c;
+  --glow: rgba(255, 225, 77, 0.5);
+}
+.unbox-stage {
+  /* Set while scrolling: flaps 0 (closed) to 1 (open) */
+  --lid: 0;
+  --sides: 0;
+  --turn: -30deg;
+  --tilt: -20deg;
+  --box: min(30vw, 34svh);
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.unbox-title {
+  position: absolute;
+  z-index: 1;
+  inset: 15svh 20px auto;
+  text-align: center;
+  font-size: min(9vw, 19svh);
+}
+.unbox-layer {
+  position: absolute;
+  inset: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 30%;
+  pointer-events: none;
+}
+.unbox-box,
+.unbox-box * {
+  transform-style: preserve-3d;
+}
+.unbox-box {
+  position: absolute;
+  left: 50%;
+  top: 68%;
+  width: 0;
+  height: 0;
+  transform: translateY(var(--sink, 0px)) rotateX(var(--tilt)) rotateY(var(--turn));
+}
+.unbox-drop {
+  animation: unbox-drop 1.1s cubic-bezier(0.3, 1.35, 0.5, 1) both;
+}
+@keyframes unbox-drop {
+  from { transform: translateY(-90svh) rotate(-7deg); }
+}
+.unbox-face {
+  position: absolute;
+  width: var(--w);
+  height: calc(var(--box) * 0.72);
+  left: calc(var(--w) / -2);
+  top: calc(var(--box) * -0.36);
+  background: var(--tone);
+}
+.unbox-front { --w: calc(var(--box) * 1.2); --tone: #ffe14d; transform: translateZ(calc(var(--box) * 0.45)); }
+.unbox-back { --w: calc(var(--box) * 1.2); --tone: #b99a12; transform: rotateY(180deg) translateZ(calc(var(--box) * 0.45)); }
+.unbox-right { --w: calc(var(--box) * 0.9); --tone: #e8c62c; transform: rotateY(90deg) translateZ(calc(var(--box) * 0.6)); }
+.unbox-left { --w: calc(var(--box) * 0.9); --tone: #9c800a; transform: rotateY(-90deg) translateZ(calc(var(--box) * 0.6)); }
+/* As wide and as deep as the box, lying on the lower edge of the back wall */
+.unbox-floor {
+  position: absolute;
+  top: calc(100% - 0.5px);
+  width: 100%;
+  height: calc(var(--box) * 0.9);
+  background: #7d6605;
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+}
+.unbox-flap {
+  position: absolute;
+  bottom: calc(100% - 0.5px);
+  width: 100%;
+  height: calc(var(--box) * 0.45);
+  background: var(--lid-tone);
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(90deg - 215deg * var(--open)));
+}
+.unbox-front > .unbox-flap { --open: var(--lid); --lid-tone: #fff0a0; }
+.unbox-back > .unbox-flap { --open: var(--lid); --lid-tone: #ffeb85; }
+.unbox-right > .unbox-flap { --open: var(--sides); --lid-tone: #f3d544; }
+.unbox-left > .unbox-flap { --open: var(--sides); --lid-tone: #f3d544; }
+.unbox-tape {
+  position: absolute;
+  left: 50%;
+  width: 13%;
+  margin-left: -6.5%;
+  background: #0258b8;
+}
+.unbox-glow {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: min(120vw, 130svh);
+  aspect-ratio: 1;
+  margin: calc(min(120vw, 130svh) / -2);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  opacity: 0;
+}
+.unbox-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2);
+  opacity: 0;
+  will-change: transform;
+}
+.unbox-text {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: auto;
+  width: min(660px, calc(100vw - 48px));
+  height: fit-content;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(20px, 2.3vw, 34px);
+  line-height: 1.38;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Mission becomes Vision ---------- */
+.mission {
+  position: relative;
+  z-index: 1;
+  height: 300svh;
+}
+.mission-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(20px, 4svh, 48px);
+  padding: 88px 20px 40px;
+}
+.mission-word {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-family: var(--font-geist-sans);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  font-size: min(27vw, 58svh);
+  white-space: nowrap;
+}
+.mission-word svg {
+  height: 0.71em;
+  width: auto;
+  overflow: visible;
+  margin-right: 0.035em;
+  fill: currentColor;
+}
+.mission-spare {
+  display: inline-block;
+  transform-origin: 0 80%;
+}
+.mission-copy {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.mission-copy > p {
+  grid-area: 1 / 1;
+  max-width: 30ch;
+  font-size: clamp(22px, 2.9vw, 42px);
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* ---------- Company text with product pictures between the words ---------- */
+.about-story {
+  font-family: var(--font-geist-sans);
+  font-size: clamp(31px, 5vw, 76px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.16;
+  color: #0f172a;
+}
+html.dark .about-story {
+  color: #fff;
+}
+.about-pill {
+  position: relative;
+  display: inline-block;
+  width: 1.55em;
+  height: 0.86em;
+  margin: 0 0.06em;
+  vertical-align: -0.1em;
+  border-radius: 99px;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  .unbox-stage { --box: min(56vw, 34svh); }
+  .unbox-title { font-size: min(17.5vw, 12svh); inset: 13svh 16px auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unbox,
+  .mission { height: auto; }
+  .mission-stage { position: relative; }
+  .unbox-drop { animation: none; }
+}

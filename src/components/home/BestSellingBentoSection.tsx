@@ -1,15 +1,79 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion, useTransform } from 'framer-motion';
+import { ArrowRight, Plus, Star } from 'lucide-react';
 import { useCart } from '@/lib/context/CartContext';
 import { Product } from '@/lib/types';
+import { TextReveal } from '@/components/motion/TextReveal';
+import { ease, seg } from '@/lib/film/math';
+import { useStageProgress } from '@/lib/motion/hooks';
+import { smoothScrollTo } from '@/lib/motion/smoothScroll';
+import { Palette, paletteVars, vars } from './palette';
+import { MegaSale } from './sale/MegaSale';
+
+const PROMO: Palette = {
+  light: ['#0582ff', '#ffffff', '#ffe14d'],
+  dark: ['#0258b8', '#ffffff', '#ffe14d'],
+};
+
+const BEST_SELLERS = [
+  {
+    name: 'AirBeat Pro 2',
+    price: 149,
+    oldPrice: 186,
+    label: 'Earbuds',
+    category: 'audio',
+    image: '/assets/figma/imgMagnific3DWhiteHeadphonesOnASandySurfaceWithABlue835391.png',
+    colours: { light: ['#fbc7a4', '#38101f', '#a52a12'], dark: ['#6b2a3f', '#ffe6d8', '#ff9a6e'] } as Palette,
+  },
+  {
+    name: 'BoomBox Mini',
+    price: 189,
+    oldPrice: 215,
+    label: 'Speaker',
+    category: 'audio',
+    image: '/assets/figma/imgMagnificPhotoADarkskinnedWomansHandAged25TouchesA835381.png',
+    // The arm is cut off at the edge of the photo, so it has to stay inside the panel
+    over: -4,
+    colours: { light: ['#e2ddd0', '#26261d', '#595c35'], dark: ['#55544a', '#f1ecdf', '#cdc793'] } as Palette,
+  },
+  {
+    name: 'PulseFit S2',
+    price: 159,
+    oldPrice: 195,
+    label: 'Smartwatch',
+    category: 'wearables',
+    image: '/assets/figma/imgRealisticFitnessTrackers1.png',
+    colours: { light: ['#a9e5ca', '#062a1d', '#0b6a46'], dark: ['#1b7f5b', '#dcf8ec', '#5fe0ab'] } as Palette,
+  },
+];
+
+/** Panel that grows from the floor, with a product that overshoots its top. */
+function Panel({ index, colours, image, over = 19, children }: { index: number; colours: Palette; image: string; over?: number; children?: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const progress = useStageProgress(ref, ['start end', 'start 0.35']);
+  const grow = useTransform(progress, (p) => 0.18 + 0.82 * seg(p, index * 0.09, 0.62 + index * 0.09, ease.out));
+  const y = useTransform(progress, (p) => `${(1 - seg(p, 0.12 + index * 0.09, 0.73 + index * 0.09, ease.out)) * 62}%`);
+  const rotate = useTransform(progress, (p) => (1 - seg(p, 0.12 + index * 0.09, 0.73 + index * 0.09, ease.out)) * (index % 2 ? 22 : -22));
+
+  return (
+    <div ref={ref} className="seller-panel" style={paletteVars(colours)}>
+      <motion.div className="palette" style={vars({ '--grow': grow })} />
+      <motion.div className="seller-product" style={{ y, rotate, ...vars({ '--over': over }) }}>
+        <Image src={image} alt="" fill sizes="(min-width: 1024px) 24vw, (min-width: 640px) 45vw, 90vw" className="object-contain object-top" />
+      </motion.div>
+      {children}
+    </div>
+  );
+}
 
 export const BestSellingBentoSection: React.FC = () => {
   const { addToCart } = useCart();
 
-  const handleAdd = (name: string, price: number, image: string, cat: string) => {
+  const handleAdd = (name: string, price: number, image: string, cat: Product['category']) => {
     const prod: Product = {
       _id: `bento-${name.toLowerCase().replace(/\s+/g, '-')}`,
       name,
@@ -18,7 +82,7 @@ export const BestSellingBentoSection: React.FC = () => {
       price,
       originalPrice: price + 40,
       discountPercentage: 20,
-      category: (cat as any) || 'audio',
+      category: cat,
       brand: 'Rafzo BestSellers',
       rating: 4.9,
       reviewsCount: 1400,
@@ -34,302 +98,74 @@ export const BestSellingBentoSection: React.FC = () => {
   };
 
   return (
-    <section className="w-full bg-[#020d18] py-20 border-t border-blue-950/40">
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-20 space-y-8">
-        {/* Row 1: Mega Sale Card (Left) + Explore Best Selling Banner (Right) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Card 1: Mega Sale 70% */}
-          <div className="keep-dark lg:col-span-4 h-[397px] rounded-[12px] overflow-hidden relative border border-[#449df6]/40 p-6 flex flex-col justify-between group shadow-xl bg-[#020d18]">
-            <div className="absolute inset-0 z-0">
-              <Image
-                src="/assets/figma/imgImage63.png"
-                alt="Mega Sale Texture"
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-black/40" />
-            </div>
+    <div className="w-full bg-white dark:bg-[#020d18] text-slate-900 dark:text-white">
+      <MegaSale />
 
-            {/* Hand holding dark phone from Figma */}
-            <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
-              <div className="relative w-[196px] h-[301px] group-hover:scale-105 transition-transform duration-500">
-                <Image
-                  src="/assets/figma/imgMagnificPhotoAPersonsHandHoldingADarkGrayIphone14710951.png"
-                  alt="Mega Sale Phone"
-                  fill
-                  className="object-contain"
-                />
-              </div>
-            </div>
-
-            <div className="relative z-20">
-              <h3 className="text-3xl font-serif text-white tracking-wide">
-                Mega Sale
-              </h3>
-            </div>
-
-            <div className="relative z-20 self-end text-right">
-              <span className="text-lg font-medium text-white block">Save Up to</span>
-              <span className="text-5xl font-black text-[#ffd220] block font-sans">
-                70%
-              </span>
-              <span className="text-lg font-medium text-white block">OFF</span>
-            </div>
+      <section className="overflow-clip max-w-[1600px] mx-auto px-5 lg:px-20 pt-20 lg:pt-32 pb-20 lg:pb-32">
+        <div className="grid lg:grid-cols-[1.7fr_1fr] gap-5 lg:gap-16 items-end">
+          <TextReveal
+            text="Explore Best Selling Product"
+            className="text-[clamp(40px,5.6vw,92px)] font-semibold tracking-[-0.05em] leading-none [font-family:var(--font-geist-sans)] text-slate-900 dark:text-white"
+          />
+          <div className="lg:pb-2">
+            <p className="text-base lg:text-lg leading-relaxed text-slate-600 dark:text-slate-300 max-w-[30em]">
+              Discover the products our customers love the most. From powerful laptops and smartphones to precision gear.
+            </p>
+            <Link
+              href="/shop"
+              onClick={(e) => {
+                // The home page has its own product list
+                if (!document.querySelector('#featured')) return;
+                e.preventDefault();
+                smoothScrollTo('#featured');
+              }}
+              className="group mt-4 inline-flex items-center gap-2 text-lg font-medium text-[#0258b8] dark:text-[#4ba3ff]"
+            >
+              View All
+              <ArrowRight size={20} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
+        </div>
 
-          {/* Card 2: Explore Best Selling Product Banner */}
-          <div className="keep-dark lg:col-span-8 h-[397px] rounded-[12px] border border-[#449df6] overflow-hidden relative p-8 lg:p-12 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl bg-[#020d18]">
-            <div className="absolute inset-0 z-0">
-              <Image
-                src="/assets/figma/imgRectangle889.png"
-                alt="Banner Background"
-                fill
-                className="object-cover opacity-85"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#020d18]/90 via-[#020d18]/60 to-transparent" />
-            </div>
+        <div className="mt-24 lg:mt-32 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 lg:gap-x-6 gap-y-20">
+          <Link href="/shop" className="seller block">
+            <Panel index={0} colours={PROMO} image="/assets/figma/imgImage66.png">
+              <span className="absolute top-5 left-5 px-3.5 py-1 rounded-full bg-white !text-[#0258b8] text-base font-semibold">Sale</span>
+            </Panel>
+            <h3 className="mt-5 text-2xl font-medium tracking-tight">Wireless Earbuds</h3>
+            <p className="mt-1 text-xl font-medium text-[#0258b8] dark:text-[#4ba3ff]">Up to 40% OFF</p>
+          </Link>
 
-            {/* Left Content */}
-            <div className="relative z-10 max-w-md space-y-4 text-white">
-              <h3 className="text-3xl sm:text-4xl lg:text-[50px] font-normal leading-[1.1] tracking-tight">
-                Explore Best <br />
-                Selling Product
-              </h3>
-              <p className="text-sm sm:text-base text-slate-300 font-light leading-relaxed">
-                Discover the products our customers love the most. From powerful laptops and smartphones to precision gear.
-              </p>
-
-              <div className="pt-2">
-                <Link
-                  href="#featured"
-                  className="inline-flex items-center gap-2 text-lg font-medium text-white hover:text-cyan-400 transition-colors group"
+          {BEST_SELLERS.map((item, i) => (
+            <article key={item.name} className="seller">
+              <Panel index={i + 1} colours={item.colours} image={item.image} over={item.over}>
+                <button
+                  type="button"
+                  onClick={() => handleAdd(item.name, item.price, item.image, item.category as Product['category'])}
+                  aria-label={`Add ${item.name} to cart`}
+                  className="absolute bottom-4 right-4 w-13 h-13 rounded-full grid place-items-center bg-white !text-[#04214a] hover:scale-110 active:scale-95 transition-transform cursor-pointer"
                 >
-                  <span>View All</span>
-                  <div className="w-6 h-6 relative group-hover:translate-x-1 transition-transform">
-                    <Image
-                      src="/assets/figma/imgFrame6.svg"
-                      alt="Arrow"
-                      width={24}
-                      height={24}
-                    />
-                  </div>
-                </Link>
+                  <Plus size={24} aria-hidden="true" />
+                </button>
+              </Panel>
+              <div className="mt-5 flex items-baseline justify-between gap-3">
+                <h3 className="text-2xl font-medium tracking-tight">{item.name}</h3>
+                <p className="flex items-baseline gap-2 tabular-nums">
+                  <s className="text-base text-slate-500 dark:text-slate-400">${item.oldPrice}</s>
+                  <span className="text-xl font-medium text-[#0258b8] dark:text-[#4ba3ff]">${item.price}</span>
+                </p>
               </div>
-            </div>
-
-            {/* Right Product Composition Image from Figma */}
-            <div className="relative z-10 w-[320px] sm:w-[375px] h-[260px] sm:h-[304px]">
-              <Image
-                src="/assets/figma/imgImage64.png"
-                alt="Best Selling Products"
-                fill
-                className="object-contain filter drop-shadow-2xl"
-              />
-            </div>
-          </div>
+              <div className="mt-1 flex items-center justify-between text-base text-slate-600 dark:text-slate-300">
+                <span>{item.label}</span>
+                <span className="flex items-center gap-1.5">
+                  <Star size={16} fill="#ffb400" strokeWidth={0} aria-hidden="true" />
+                  (1.4K)
+                </span>
+              </div>
+            </article>
+          ))}
         </div>
-
-        {/* Row 2: 4 Cards (Sale Earbuds, AirBeat Pro 2, BoomBox Mini, PulseFit S2) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Card 1: Sale Promo Card */}
-          <div className="keep-dark h-[469px] rounded-[12px] border border-[#449df6] overflow-hidden relative p-6 flex flex-col justify-between bg-[#051121] shadow-xl group">
-            <div className="absolute inset-0 z-0">
-              <Image
-                src="/assets/figma/imgRectangle889.png"
-                alt="Background"
-                fill
-                className="object-cover opacity-75"
-              />
-            </div>
-
-            {/* Top Badge & Indicator */}
-            <div className="relative z-20 flex items-center justify-between">
-              <span className="px-3 py-1 rounded-[50px] bg-white text-[#0258b8] text-base font-semibold">
-                Sale
-              </span>
-              <div className="w-16 h-4 relative">
-                <Image
-                  src="/assets/figma/imgGroup1000005790.svg"
-                  alt="Indicator"
-                  width={64}
-                  height={16}
-                />
-              </div>
-            </div>
-
-            {/* Middle Title and Discount */}
-            <div className="relative z-20 space-y-2 text-white">
-              <div className="w-full h-px relative opacity-40">
-                <Image
-                  src="/assets/figma/imgLine79.svg"
-                  alt="Line"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-              <h4 className="text-[22px] font-medium tracking-wide">
-                Wireless Earbuds
-              </h4>
-              <p className="text-[25px] font-medium">
-                Up to <span className="text-[#ffd220] font-bold">40%</span> OFF
-              </p>
-              <div className="w-full h-px relative opacity-40">
-                <Image
-                  src="/assets/figma/imgLine79.svg"
-                  alt="Line"
-                  fill
-                  className="object-cover"
-                />
-              </div>
-            </div>
-
-            {/* Bottom Floating White Earbuds */}
-            <div className="relative z-10 w-full h-[220px] flex items-center justify-center">
-              <Image
-                src="/assets/figma/imgImage66.png"
-                alt="Wireless Earbuds"
-                fill
-                className="object-contain group-hover:scale-108 transition-transform duration-500 filter drop-shadow-xl"
-              />
-            </div>
-          </div>
-
-          {/* Card 2: AirBeat Pro 2 */}
-          <div
-            onClick={() => handleAdd('AirBeat Pro 2', 149, '/assets/figma/imgMagnific3DWhiteHeadphonesOnASandySurfaceWithABlue835391.png', 'audio')}
-            className="flex flex-col space-y-4 group cursor-pointer"
-          >
-            <div className="relative h-[330px] rounded-[12px] overflow-hidden bg-slate-100 dark:bg-[#0a172c] border border-slate-200 dark:border-blue-900/40">
-              <Image
-                src="/assets/figma/imgImage76.png"
-                alt="Texture"
-                fill
-                className="object-cover opacity-20 dark:opacity-60"
-              />
-              <div className="absolute inset-0 flex items-center justify-center p-4">
-                <Image
-                  src="/assets/figma/imgMagnific3DWhiteHeadphonesOnASandySurfaceWithABlue835391.png"
-                  alt="AirBeat Pro 2"
-                  fill
-                  className="object-contain p-4 group-hover:scale-108 transition-transform duration-500"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1 text-slate-900 dark:text-white">
-              <div className="flex items-center gap-3">
-                <span className="text-xl font-medium text-[#0582ff]">$149</span>
-                <span className="text-sm text-slate-400 dark:text-[#c7c7c8] line-through font-light">$186</span>
-              </div>
-              <h4 className="text-[26px] font-normal tracking-wide capitalize">
-                AirBeat Pro 2
-              </h4>
-              <p className="text-base text-slate-600 dark:text-slate-300 font-light">Earbuds</p>
-
-              <div className="flex items-center gap-2 pt-1">
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <div key={i} className="w-4 h-4 relative">
-                      <Image src="/assets/figma/imgFrame8.svg" alt="Star" width={16} height={16} />
-                    </div>
-                  ))}
-                </div>
-                <span className="text-base text-slate-500 dark:text-slate-300">(1.4K)</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: BoomBox Mini */}
-          <div
-            onClick={() => handleAdd('BoomBox Mini', 189, '/assets/figma/imgMagnificPhotoADarkskinnedWomansHandAged25TouchesA835381.png', 'audio')}
-            className="flex flex-col space-y-4 group cursor-pointer"
-          >
-            <div className="relative h-[330px] rounded-[12px] overflow-hidden bg-slate-100 dark:bg-[#0a172c] border border-slate-200 dark:border-blue-900/40">
-              <Image
-                src="/assets/figma/imgImage76.png"
-                alt="Texture"
-                fill
-                className="object-cover opacity-20 dark:opacity-60"
-              />
-              <div className="absolute inset-0 flex items-center justify-center p-4">
-                <Image
-                  src="/assets/figma/imgMagnificPhotoADarkskinnedWomansHandAged25TouchesA835381.png"
-                  alt="BoomBox Mini"
-                  fill
-                  className="object-contain p-4 group-hover:scale-108 transition-transform duration-500"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1 text-slate-900 dark:text-white">
-              <div className="flex items-center gap-3">
-                <span className="text-xl font-medium text-[#0582ff]">$189</span>
-                <span className="text-sm text-slate-400 dark:text-[#c7c7c8] line-through font-light">$215</span>
-              </div>
-              <h4 className="text-[26px] font-normal tracking-wide capitalize">
-                BoomBox Mini
-              </h4>
-              <p className="text-base text-slate-600 dark:text-slate-300 font-light">Speaker</p>
-
-              <div className="flex items-center gap-2 pt-1">
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <div key={i} className="w-4 h-4 relative">
-                      <Image src="/assets/figma/imgFrame8.svg" alt="Star" width={16} height={16} />
-                    </div>
-                  ))}
-                </div>
-                <span className="text-base text-slate-500 dark:text-slate-300">(1.4K)</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: PulseFit S2 */}
-          <div
-            onClick={() => handleAdd('PulseFit S2', 159, '/assets/figma/imgRealisticFitnessTrackers1.png', 'wearables')}
-            className="flex flex-col space-y-4 group cursor-pointer"
-          >
-            <div className="relative h-[330px] rounded-[12px] overflow-hidden bg-slate-100 dark:bg-[#0a172c] border border-slate-200 dark:border-blue-900/40">
-              <Image
-                src="/assets/figma/imgImage76.png"
-                alt="Texture"
-                fill
-                className="object-cover opacity-20 dark:opacity-60"
-              />
-              <div className="absolute inset-0 flex items-center justify-center p-4">
-                <Image
-                  src="/assets/figma/imgRealisticFitnessTrackers1.png"
-                  alt="PulseFit S2"
-                  fill
-                  className="object-contain p-4 group-hover:scale-108 transition-transform duration-500"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1 text-slate-900 dark:text-white">
-              <div className="flex items-center gap-3">
-                <span className="text-xl font-medium text-[#0582ff]">$159</span>
-                <span className="text-sm text-slate-400 dark:text-[#c7c7c8] line-through font-light">$195</span>
-              </div>
-              <h4 className="text-[26px] font-normal tracking-wide capitalize">
-                PulseFit S2
-              </h4>
-              <p className="text-base text-slate-600 dark:text-slate-300 font-light">Smartwatch</p>
-
-              <div className="flex items-center gap-2 pt-1">
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <div key={i} className="w-4 h-4 relative">
-                      <Image src="/assets/figma/imgFrame8.svg" alt="Star" width={16} height={16} />
-                    </div>
-                  ))}
-                </div>
-                <span className="text-base text-slate-500 dark:text-slate-300">(1.4K)</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };

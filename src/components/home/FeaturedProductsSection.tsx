@@ -1,21 +1,29 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
+import { MotionValue, animate, motion, useMotionValue, useTransform } from 'framer-motion';
+import { ArrowRight, Plus } from 'lucide-react';
 import { useCart } from '@/lib/context/CartContext';
 import { Product } from '@/lib/types';
+import { clamp, ease, lerp, seg } from '@/lib/film/math';
+import { EASE_OUT, useMediaQuery, usePrefersReducedMotion, useStageProgress } from '@/lib/motion/hooks';
+import { jumpTo, scrollToStage } from '@/lib/motion/smoothScroll';
+import { TextReveal } from '@/components/motion/TextReveal';
+import { Palette, paletteVars, vars } from './palette';
+import './featured/featured.css';
 
-interface FeaturedItem {
+interface FeaturedItem extends Palette {
   id: string;
   name: string;
-  category: 'smartphones' | 'laptops' | 'audio' | 'gaming' | 'wearables' | 'cameras' | 'accessories';
+  category: string;
   price: number;
   originalPrice: number;
-  badge?: string;
-  badgeType?: 'blue' | 'white';
-  secondBadge?: string;
+  badges?: string[];
   image: string;
+  /** [zoom, x %, y %] that make every cutout fill the same square, whatever empty space its file has. */
+  frame: [number, number, number];
 }
 
 const FEATURED_ITEMS: FeaturedItem[] = [
@@ -25,9 +33,11 @@ const FEATURED_ITEMS: FeaturedItem[] = [
     category: 'smartphones',
     price: 799,
     originalPrice: 1065,
-    badge: '25% OFF',
-    badgeType: 'blue',
+    badges: ['25% OFF'],
     image: '/assets/figma/imgImage55.png',
+    frame: [1.17, 0, 1.4],
+    light: ['#bcd9ff', '#04214a', '#0258b8'],
+    dark: ['#1a4f95', '#e6f0ff', '#8cc0ff'],
   },
   {
     id: 'feat-2',
@@ -36,6 +46,9 @@ const FEATURED_ITEMS: FeaturedItem[] = [
     price: 999,
     originalPrice: 1299,
     image: '/assets/figma/imgImage56.png',
+    frame: [1.59, -3.4, 0],
+    light: ['#e2ddd0', '#26261d', '#595c35'],
+    dark: ['#5b594c', '#f6f1e4', '#d8d29c'],
   },
   {
     id: 'feat-3',
@@ -43,9 +56,11 @@ const FEATURED_ITEMS: FeaturedItem[] = [
     category: 'audio',
     price: 129,
     originalPrice: 175,
-    badge: 'Trending',
-    badgeType: 'white',
+    badges: ['Trending'],
     image: '/assets/figma/imgMagnificSleekBlackHeadphones88051.png',
+    frame: [1.73, 0.5, -2.7],
+    light: ['#ffd25a', '#2f2400', '#6b5200'],
+    dark: ['#d9a21b', '#221900', '#221900'],
   },
   {
     id: 'feat-4',
@@ -53,9 +68,11 @@ const FEATURED_ITEMS: FeaturedItem[] = [
     category: 'wearables',
     price: 299,
     originalPrice: 399,
-    badge: '25% OFF',
-    badgeType: 'blue',
-    image: '/assets/figma/imgSmartWatchRealisticImageBlack1.png',
+    badges: ['25% OFF'],
+    image: '/assets/film/smartwatch.webp',
+    frame: [1.53, 0, -1.2],
+    light: ['#9fe3c5', '#062a1d', '#0b6a46'],
+    dark: ['#1b7f5b', '#e4fbf1', '#7cf0c0'],
   },
   {
     id: 'feat-5',
@@ -63,10 +80,11 @@ const FEATURED_ITEMS: FeaturedItem[] = [
     category: 'audio',
     price: 179,
     originalPrice: 239,
-    badge: '25% OFF',
-    badgeType: 'blue',
-    secondBadge: 'Best Seller',
+    badges: ['25% OFF', 'Best Seller'],
     image: '/assets/figma/imgMagnific3DABlackOvalshapedSpeakerWithAGoldGrilleI330181.png',
+    frame: [1.23, 0, -3.3],
+    light: ['#ff9a73', '#3b1206', '#3b1206'],
+    dark: ['#d9562a', '#ffffff', '#ffffff'],
   },
   {
     id: 'feat-6',
@@ -75,16 +93,21 @@ const FEATURED_ITEMS: FeaturedItem[] = [
     price: 899,
     originalPrice: 1199,
     image: '/assets/figma/imgRealisticDigitalPhotoCameraTripod1.png',
+    frame: [1.17, -1.1, -7.2],
+    light: ['#cfd8e3', '#10151c', '#0258b8'],
+    dark: ['#4c5c70', '#f1f6fc', '#a9d1ff'],
   },
   {
     id: 'feat-7',
-    name: 'Wireless Mouse',
+    name: 'Printers',
     category: 'accessories',
     price: 599,
     originalPrice: 799,
-    badge: 'Best Seller',
-    badgeType: 'white',
+    badges: ['Best Seller'],
     image: '/assets/figma/imgImage58.png',
+    frame: [1.15, 0, -2.3],
+    light: ['#fbc7a4', '#38101f', '#a52a12'],
+    dark: ['#7a2f49', '#ffe6d8', '#ffb596'],
   },
   {
     id: 'feat-8',
@@ -92,26 +115,92 @@ const FEATURED_ITEMS: FeaturedItem[] = [
     category: 'gaming',
     price: 499,
     originalPrice: 665,
-    badge: '25% OFF',
-    badgeType: 'blue',
+    badges: ['25% OFF'],
     image: '/assets/figma/imgImage59.png',
+    frame: [1.09, -4.3, 0],
+    light: ['#cdec8c', '#1b2a04', '#3f5f0c'],
+    dark: ['#5c8019', '#f4ffdc', '#dcff96'],
   },
 ];
+const ALL: Palette = { light: ['#0582ff', '#ffffff', '#ffffff'], dark: ['#0258b8', '#ffffff', '#ffffff'] };
+
+/** Filter label -> product. The first one shows everything. */
+const FILTERS: Record<string, string | null> = {
+  'All Product': null,
+  Headphones: 'Headphones',
+  Laptop: 'Laptops',
+  Speaker: 'Speakers',
+  Gaming: 'Gaming',
+};
+
+/** Scroll distance from one card to the next, in svh. */
+const STEP = 40;
+
+/** One card on the rim. It knows how far it is from the top of the wheel. */
+function Spoke({ slot, position, colours, onPick, children }: { slot: number; position: MotionValue<number>; colours: Palette; onPick: () => void; children: React.ReactNode }) {
+  const near = useTransform(position, (p) => ease.soft(clamp(1 - Math.abs(slot - p))));
+  const side = useTransform(position, (p) => clamp(slot - p, -1, 1));
+  return (
+    <motion.div className="featured-spoke" style={vars({ '--slot': slot, '--near': near, '--side': side })} onFocus={(e) => e.target.matches(':focus-visible') && onPick()} onClick={onPick}>
+      <div className="palette featured-card" style={paletteVars(colours)}>
+        {children}
+      </div>
+    </motion.div>
+  );
+}
 
 export const FeaturedProductsSection: React.FC = () => {
   const { addToCart } = useCart();
-  const [activeFilter, setActiveFilter] = useState('All Product');
+  const ref = useRef<HTMLElement>(null);
+  const reduced = usePrefersReducedMotion();
+  const [filter, setFilter] = useState('All Product');
 
-  const filterList = ['All Product', 'Headphones', 'Laptop', 'Speaker', 'Keyboard'];
+  const items = FEATURED_ITEMS.filter((item) => !FILTERS[filter] || item.name === FILTERS[filter]);
+  // The last card leads to the shop
+  const last = items.length;
+  // Wide screens show several cards, so the wheel starts and stops with a card on both sides
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const edge = wide ? Math.min(1, last / 2) : 0;
+  const travel = last - 2 * edge;
 
-  const filteredItems = FEATURED_ITEMS.filter((item) => {
-    if (activeFilter === 'All Product') return true;
-    if (activeFilter === 'Headphones') return item.name === 'Headphones';
-    if (activeFilter === 'Laptop') return item.name === 'Laptops';
-    if (activeFilter === 'Speaker') return item.name === 'Speakers';
-    if (activeFilter === 'Keyboard') return item.name === 'Wireless Mouse' || item.name === 'Gaming';
-    return true;
+  const progress = useStageProgress(ref);
+  const scrolled = useTransform(progress, (p) => {
+    if (travel <= 0) return edge;
+    const at = edge + clamp((p - 0.02) / 0.94) * travel;
+    const k = Math.min(Math.floor(at), last - 1);
+    // Slows down at every card, without ever stopping
+    return k + lerp(at - k, ease.soft(at - k), 0.8);
   });
+  const picked = useMotionValue(0);
+  const chosen = useTransform(picked, (p) => clamp(p, edge, last - edge));
+  const position = reduced ? chosen : scrolled;
+
+  // The cards open like a hand of cards: once when the section comes in, and after every filter
+  const entrance = useStageProgress(ref, ['start end', 'start start']);
+  const dealt = useMotionValue(1);
+  const spread = useTransform(() => (reduced ? 1 : lerp(0.16, 1, seg(entrance.get(), 0.35, 1, ease.out)) * dealt.get()));
+
+  const goTo = (slot: number) => {
+    if (reduced) picked.set(slot);
+    else if (travel > 0) scrollToStage(ref.current, 0.02 + (clamp(slot - edge, 0, travel) / travel) * 0.94);
+  };
+
+  const isFirst = useRef(true);
+  useLayoutEffect(() => {
+    if (isFirst.current) {
+      isFirst.current = false;
+      return;
+    }
+    // The section has a new length. Its pinned stage looks the same from the start, so nobody sees the jump
+    picked.set(0);
+    const top = ref.current!.getBoundingClientRect().top;
+    if (top < 0) jumpTo(top + window.scrollY + 1);
+    if (reduced) return;
+    const deal = animate(dealt, [0, 1], { duration: 1, ease: EASE_OUT });
+    return () => deal.stop();
+    // Only a new filter deals the cards again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter]);
 
   const handleAdd = (item: FeaturedItem) => {
     const prod: Product = {
@@ -122,7 +211,7 @@ export const FeaturedProductsSection: React.FC = () => {
       price: item.price,
       originalPrice: item.originalPrice,
       discountPercentage: 25,
-      category: (item.category as any) || 'accessories',
+      category: item.category,
       brand: 'Rafzo Tech',
       rating: 4.9,
       reviewsCount: 1420,
@@ -138,185 +227,108 @@ export const FeaturedProductsSection: React.FC = () => {
   };
 
   return (
-    <section id="featured" className="relative w-full bg-[#020d18] py-20 border-t border-blue-950/40 overflow-hidden">
-      {/* Ambient background glow */}
-      <div
-        className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[900px] h-[500px] pointer-events-none -z-0 opacity-25"
-        style={{
-          background: 'radial-gradient(ellipse at center, rgba(5,130,255,0.3) 0%, transparent 70%)',
+    <section
+      id="featured"
+      ref={ref}
+      className="relative w-full bg-white dark:bg-[#020d18] text-slate-900 dark:text-white"
+      style={{ height: reduced ? '100svh' : `${100 + travel * STEP}svh` }}
+    >
+      <motion.div
+        className="featured sticky top-0 h-svh min-h-[560px] overflow-clip touch-pan-y"
+        style={vars({ '--position': position, '--spread': spread })}
+        // Sideways swipes and drags roll the wheel too
+        onPan={(_, info) => {
+          if (!reduced && Math.abs(info.delta.x) > Math.abs(info.delta.y)) window.scrollBy({ top: -info.delta.x * 1.4, behavior: 'instant' });
         }}
-      />
-
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-20 relative z-10">
-        {/* Header & Filter Pills with Staggered Scroll Reveal */}
-        <motion.div
-          initial={{ opacity: 0, y: 35 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col xl:flex-row xl:items-center justify-between gap-6 pb-12"
-        >
-          <h2 className="text-3xl sm:text-5xl lg:text-[55px] font-normal text-white tracking-tight">
-            Featured Products
-          </h2>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {filterList.map((f) => (
+      >
+        <div className="relative z-10 max-w-[1600px] mx-auto px-5 lg:px-20 pt-[92px] lg:pt-[104px] flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-10">
+          <TextReveal
+            text="Featured Products"
+            className="text-[clamp(34px,4.4vw,72px)] font-semibold tracking-[-0.05em] leading-none whitespace-nowrap [font-family:var(--font-geist-sans)] text-slate-900 dark:text-white"
+          />
+          <div className="relative flex gap-2 -mx-5 px-5 lg:mx-0 lg:px-0 overflow-x-auto scrollbar-none [scrollbar-width:none]">
+            {Object.keys(FILTERS).map((label) => (
               <button
-                key={f}
-                onClick={() => setActiveFilter(f)}
-                className={`relative px-5 py-2.5 rounded-[50px] text-base transition-colors font-medium cursor-pointer ${
-                  activeFilter === f
-                    ? 'text-white'
-                    : 'border border-slate-300 dark:border-[#566677] text-slate-700 dark:text-white hover:border-[#0582ff] hover:text-[#0582ff] bg-white dark:bg-transparent shadow-sm dark:shadow-none'
+                key={label}
+                type="button"
+                aria-pressed={filter === label}
+                onClick={(e) => {
+                  setFilter(label);
+                  // On a phone the row is longer than the screen
+                  const row = e.currentTarget.parentElement!;
+                  row.scrollTo({ left: e.currentTarget.offsetLeft - (row.clientWidth - e.currentTarget.offsetWidth) / 2, behavior: 'smooth' });
+                }}
+                className={`relative h-11 px-5 rounded-full text-base font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  filter === label ? '!text-white' : 'text-slate-700 dark:text-slate-200 hover:text-[#0258b8] dark:hover:text-[#4ba3ff]'
                 }`}
               >
-                {/* Sliding active pill indicator (Framer Motion layoutId) */}
-                {activeFilter === f && (
-                  <motion.div
-                    layoutId="activeFilterPill"
-                    className="absolute inset-0 bg-[#0582ff] rounded-[50px] shadow-lg shadow-[#0582ff]/40 -z-10"
+                {filter === label && (
+                  <motion.span
+                    layoutId="featured-filter"
+                    className="absolute inset-0 rounded-full bg-[#0258b8]"
                     transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                   />
                 )}
-                <span className="relative z-10">{f}</span>
+                <span className="relative">{label}</span>
               </button>
             ))}
           </div>
-        </motion.div>
+        </div>
 
-        {/* 8 Product Grid with Wave Entrance & Parallax 3D Hover */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredItems.map((item, idx) => (
-              <motion.div
-                key={item.id}
-                layout
-                initial={{ opacity: 0, y: 45, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: 0.15 }}
-                exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-                transition={{
-                  duration: 0.5,
-                  delay: (idx % 4) * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                whileHover={{ y: -6, transition: { duration: 0.2 } }}
-                className="flex flex-col justify-between group cursor-pointer"
-              >
-                {/* Image Frame with glowing blue border from Figma */}
-                <div className="relative h-[347px] rounded-[12px] border border-slate-200 dark:border-[#449df6] overflow-hidden p-4 flex items-center justify-center bg-[#f8fafc] dark:bg-[#071324] transition-all duration-300 group-hover:border-[#0582ff] group-hover:shadow-2xl group-hover:shadow-[#449df6]/25">
-                  {/* Background Texture from Figma (subtle in dark mode, crisp clean light in light mode) */}
-                  <div className="absolute inset-0 z-0">
-                    <Image
-                      src="/assets/figma/imgRectangle889.png"
-                      alt="Card Background"
-                      fill
-                      className="object-cover opacity-0 dark:opacity-80 group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 hidden dark:block" />
-                  </div>
-
-                  {/* Top Badges */}
-                  <div className="absolute top-4 inset-x-4 flex items-center justify-between z-20 pointer-events-none">
-                    {item.badge && (
-                      <span
-                        className={`px-3 py-1 rounded-[50px] text-xs font-medium tracking-wide shadow-md ${
-                          item.badgeType === 'blue'
-                            ? 'bg-[#0258b8] text-white'
-                            : 'bg-white text-black border border-slate-200 dark:border-transparent'
-                        }`}
-                      >
-                        {item.badge}
+        <div className="featured-wheel">
+          {items.map((item, slot) => (
+            <Spoke key={item.id} slot={slot} position={position} colours={item} onPick={() => goTo(slot)}>
+              <div className="featured-product">
+                <Image
+                  src={item.image}
+                  alt=""
+                  fill
+                  draggable={false}
+                  sizes="(min-width: 1024px) 420px, 76vw"
+                  className="object-contain"
+                  style={{ transform: `scale(${item.frame[0]}) translate(${item.frame[1]}%, ${item.frame[2]}%)` }}
+                />
+              </div>
+              <div className="relative">
+                {item.badges && (
+                  <div className="flex gap-1.5 mb-2">
+                    {item.badges.map((badge) => (
+                      <span key={badge} className="featured-badge">
+                        {badge}
                       </span>
-                    )}
-                    {item.secondBadge && (
-                      <span className="px-3 py-1 rounded-[50px] text-xs font-medium tracking-wide bg-white text-black border border-slate-200 dark:border-transparent shadow-md ml-auto">
-                        {item.secondBadge}
-                      </span>
-                    )}
+                    ))}
                   </div>
+                )}
+                <h3 className="text-[clamp(22px,3.4svh,32px)] font-semibold tracking-[-0.03em] leading-tight">{item.name}</h3>
+                <p className="flex items-baseline gap-2.5 mt-0.5 tabular-nums">
+                  <span className="text-xl font-semibold" style={{ color: 'var(--accent)' }}>${item.price}</span>
+                  <s className="palette-soft text-base">${item.originalPrice}</s>
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleAdd(item)}
+                  aria-label={`Add ${item.name} to cart`}
+                  className="palette-button mt-[1.6svh] w-full h-12 rounded-full inline-flex items-center justify-center gap-2 text-base font-medium active:scale-[0.97] transition-transform cursor-pointer"
+                >
+                  Add to Cart
+                  <Plus size={20} aria-hidden="true" />
+                </button>
+              </div>
+            </Spoke>
+          ))}
 
-                  {/* Product Center Image with 3D Hover Float */}
-                  <motion.div
-                    className="relative w-full h-[250px] z-10 flex items-center justify-center"
-                    whileHover={{ scale: 1.08, y: -4 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  >
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      className="object-contain p-2 filter drop-shadow-[0_15px_30px_rgba(0,102,255,0.35)]"
-                      sizes="300px"
-                    />
-                  </motion.div>
-                </div>
-
-                {/* Bottom Information & Add to Cart Pill */}
-                <div className="pt-4 space-y-3">
-                  <div className="flex items-center justify-between text-slate-900 dark:text-white">
-                    <h3 className="text-[26px] font-normal tracking-wide capitalize">
-                      {item.name}
-                    </h3>
-                    <span className="text-base font-semibold text-[#0582ff]">
-                      ${item.price}
-                    </span>
-                  </div>
-
-                  <div>
-                    <motion.button
-                      whileTap={{ scale: 0.94 }}
-                      whileHover={{ scale: 1.03 }}
-                      onClick={() => handleAdd(item)}
-                      className="inline-flex items-center gap-2.5 px-4 py-2 border border-slate-300 dark:border-transparent bg-white hover:bg-slate-50 dark:bg-white dark:hover:bg-slate-100 text-slate-900 dark:text-[#020d18] rounded-[500px] text-base font-normal shadow-sm dark:shadow-md hover:shadow-md transition-all cursor-pointer group/btn"
-                    >
-                      <div className="w-5 h-5 relative">
-                        <Image
-                          src="/assets/figma/imgFrame7.svg"
-                          alt="Cart"
-                          width={20}
-                          height={20}
-                        />
-                      </div>
-                      <span>Add to Cart</span>
-                    </motion.button>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
-
-        {/* View All Product Button with Scroll Trigger */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex justify-center pt-14"
-        >
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setActiveFilter('All Product')}
-            className="inline-flex items-center gap-3 px-7 py-3.5 rounded-[50px] bg-[#0582ff] hover:bg-blue-600 text-white font-medium text-lg shadow-xl shadow-[#0582ff]/30 transition-all cursor-pointer"
-          >
-            <span>View All Product</span>
-            <div className="w-6 h-6 relative">
-              <Image
-                src="/assets/figma/imgFrame6.svg"
-                alt="Arrow"
-                width={24}
-                height={24}
-              />
-            </div>
-          </motion.button>
-        </motion.div>
-      </div>
+          <Spoke key="all" slot={last} position={position} colours={ALL} onPick={() => goTo(last)}>
+            <Link href="/shop" draggable={false} className="absolute inset-0 p-[inherit] flex flex-col justify-between rounded-[inherit]">
+              <span className="text-[clamp(44px,8svh,76px)] font-semibold tracking-[-0.05em] leading-[0.95]">
+                View All Product
+              </span>
+              <span className="self-end grid place-items-center w-20 h-20 rounded-full bg-white !text-[#0258b8]">
+                <ArrowRight size={36} aria-hidden="true" />
+              </span>
+            </Link>
+          </Spoke>
+        </div>
+      </motion.div>
     </section>
   );
 };

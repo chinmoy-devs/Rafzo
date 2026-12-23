@@ -4,6 +4,7 @@ import './globals.css';
 import { CartProvider } from '@/lib/context/CartContext';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { QuickViewModal } from '@/components/modals/QuickViewModal';
+import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import { ToastNotification } from '@/components/common/ToastNotification';
 
 const geistSans = Geist({
@@ -37,6 +38,12 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap"
+          rel="stylesheet"
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -58,10 +65,12 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col transition-colors duration-200">
         <CartProvider>
-          {children}
-          <CartDrawer />
-          <QuickViewModal />
-          <ToastNotification />
+          <SmoothScroll>
+            {children}
+            <CartDrawer />
+            <QuickViewModal />
+            <ToastNotification />
+          </SmoothScroll>
         </CartProvider>
       </body>
     </html>

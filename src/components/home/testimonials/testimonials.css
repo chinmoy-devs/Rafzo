@@ -1,0 +1,60 @@
+/* Phone: coloured cards that pile up under the menu. Desktop: a 3D wall of three drifting columns. */
+.reviews-wall {
+  display: grid;
+  gap: 16px;
+}
+.reviews-column {
+  display: contents;
+}
+.reviews-card {
+  position: sticky;
+  top: calc(92px + var(--n) * 10px);
+  order: var(--n);
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  padding: 26px 24px;
+  border-radius: 26px;
+  box-shadow: 0 -14px 30px rgb(2 13 24 / 0.1);
+}
+.reviews-quote {
+  margin-top: 18px;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+}
+@media (max-width: 1023px) and (max-height: 560px), (prefers-reduced-motion: reduce) {
+  .reviews-card {
+    position: static;
+  }
+}
+@media (min-width: 1024px) {
+  .reviews {
+    perspective: 1500px;
+    perspective-origin: 50% 20%;
+  }
+  .reviews-wall {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    transform-origin: 50% 0;
+    transform: rotateX(calc(var(--lean) * 46deg)) rotateZ(calc(var(--lean) * -9deg)) scale(calc(1 - var(--lean) * 0.12));
+  }
+  .reviews-column {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    transform: translateY(var(--drift));
+  }
+  .reviews-card {
+    position: static;
+    min-height: 0;
+    padding: 34px 32px;
+    border-radius: 30px;
+    box-shadow: none;
+  }
+  .reviews-quote {
+    font-size: clamp(18px, 1.55vw, 25px);
+    padding-bottom: 26px;
+  }
+}

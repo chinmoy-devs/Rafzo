@@ -1,0 +1,107 @@
+.journey-panel {
+  --ground: #cfe4ff;
+  --road: #ffffff;
+  --road-side: #9fc3ee;
+  --lane: #9fc3ee;
+  --ghost: #aecdf2;
+  --text: #062247;
+  --driven: #0258b8;
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--ground);
+  color: var(--text);
+}
+html.dark .journey-panel {
+  --ground: #0b2a50;
+  --road: #1d4c85;
+  --road-side: #061b36;
+  --lane: #4f83c2;
+  --ghost: #1f4a7f;
+  --text: #eaf3ff;
+  --driven: #0582ff;
+}
+.journey {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.journey polyline {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.journey-road {
+  stroke: var(--road);
+  stroke-width: 74;
+}
+.journey-road-side {
+  stroke: var(--road-side);
+  stroke-width: 74;
+}
+.journey-lane {
+  stroke: var(--lane);
+  stroke-width: 5;
+  stroke-dasharray: 22 26;
+}
+.journey-driven {
+  stroke: var(--driven);
+  stroke-width: 14;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.journey-ring {
+  fill: none;
+  stroke: var(--driven);
+  stroke-width: 6;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: journey-ring 2.4s ease-out infinite;
+}
+@keyframes journey-ring {
+  from { transform: scale(0.5); opacity: 0.9; }
+  to { transform: scale(1.45); opacity: 0; }
+}
+
+/* Buildings the parcel has not reached yet are one flat colour */
+.journey-building {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.journey-building .iso-face {
+  transition: fill 0.35s;
+}
+.journey-building:not([data-reached]) .iso-face {
+  fill: var(--ghost);
+}
+.journey-building[data-reached] {
+  animation: journey-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes journey-pop {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.08, 0.8); }
+  65% { transform: scale(0.96, 1.12); }
+  100% { transform: scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-ring,
+  .journey-building[data-reached] {
+    animation: none;
+  }
+}
+
+/* The invoice is the receipt on its own */
+@media print {
+  .track-page > :not(main),
+  .track-page .no-print {
+    display: none !important;
+  }
+  .track-page .receipt {
+    mask: none;
+    clip-path: none;
+    background: #fff;
+    max-width: 440px;
+    margin: 0 auto;
+  }
+}

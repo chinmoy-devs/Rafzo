@@ -1,0 +1,79 @@
+/* Shop by category: four products travel on a ring, each on a disc of its own colour. */
+.category {
+  --size: min(58svh, 96vw);
+  --middle: 51%;
+}
+@media (min-width: 1024px) {
+  .category {
+    --size: min(66svh, 46vw);
+    --middle: 47%;
+  }
+}
+.category-disc,
+.category-product {
+  position: absolute;
+  left: 50%;
+  top: var(--middle);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+}
+.category-disc {
+  border-radius: 50%;
+  background: var(--disc-dark);
+}
+html.light .category-disc {
+  background: var(--disc-light);
+}
+.category-product > div {
+  position: absolute;
+  inset: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .category-product > div {
+    animation: category-float 6s ease-in-out infinite;
+  }
+}
+@keyframes category-float {
+  50% {
+    transform: translateY(-2.5%) rotate(1.5deg);
+  }
+}
+.category-word {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--middle) - var(--size) * 0.42);
+  white-space: nowrap;
+  font: 700 calc(var(--fit) * 1vw) / 1 var(--font-geist-sans), 'Segoe UI', sans-serif;
+  letter-spacing: -0.055em;
+}
+@media (min-width: 1024px) {
+  .category-word {
+    top: var(--middle);
+  }
+}
+.category-bar {
+  position: relative;
+  display: block;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.category-bar > span {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: 0 50%;
+}
+/* The part of the section that scrolls the story. Before it, the section waits behind the film. */
+.category-story {
+  position: absolute;
+  inset: auto 0 0;
+  height: 340svh;
+}
+@media (prefers-reduced-motion: reduce) {
+  .category-story {
+    height: 100%;
+  }
+}

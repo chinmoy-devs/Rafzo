@@ -1,0 +1,314 @@
+/* Cart, checkout and order pages */
+.buy {
+  --surface: #f1f5fa;
+  --field: #ffffff;
+  --ink: #0f172a;
+  --soft: #55637a;
+  --line: #c6d0dc;
+  --blue: #0258b8;
+  --error: #b42318;
+  color: var(--ink);
+}
+html.dark .buy {
+  --surface: #0a1827;
+  --field: #04101d;
+  --ink: #ffffff;
+  --soft: #a9b8cb;
+  --line: #33475e;
+  --blue: #63b1ff;
+  --error: #ff9b8f;
+}
+.buy-title {
+  font-family: var(--font-geist-sans);
+  font-size: clamp(48px, 8vw, 120px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.95;
+}
+.buy :is(a, button, input):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.buy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 28px;
+  border-radius: 99px;
+  background: #0258b8;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s;
+}
+.buy-button:hover {
+  background: #01468f;
+}
+.buy-button:active {
+  transform: scale(0.97);
+}
+
+/* Money whose digits roll to their new value */
+.money {
+  display: inline-flex;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.money-slot {
+  height: 1.2em;
+  overflow: hidden;
+}
+.money-roll {
+  display: block;
+  transform: translateY(calc(var(--d) * -10%));
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.money-roll > span {
+  display: block;
+  height: 1.2em;
+}
+
+/* Product line */
+.cart-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(92px, 25%, 190px) 1fr;
+  gap: clamp(14px, 2vw, 28px);
+  align-items: center;
+  padding: clamp(14px, 1.6vw, 22px);
+  border-radius: 28px;
+}
+.cart-line-image {
+  position: relative;
+  aspect-ratio: 1.1;
+}
+.cart-line-image img {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cart-line:hover .cart-line-cutout {
+  transform: translateY(-8%) scale(1.3) rotate(-4deg);
+}
+.cart-line-cutout {
+  transform: translateY(-5%) scale(1.22);
+}
+.cart-step {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+}
+.cart-step button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+.cart-step button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cart-line.palette :is(a, button):focus-visible {
+  outline-color: var(--ink);
+}
+
+/* Receipt: paper with a torn lower edge */
+.receipt {
+  --paper: #ffe14d;
+  --print: #201a00;
+  padding: 28px 26px 44px;
+  border-radius: 28px 28px 0 0;
+  background: var(--paper);
+  color: var(--print);
+  /* The teeth end 2px early and those 2px are cut off: rounding can leave a thin line on the last row */
+  mask: conic-gradient(from -45deg at 50% calc(100% - 2px), #0000, #000 1deg 89deg, #0000 90deg) bottom / 22px 100% repeat-x;
+  clip-path: inset(0 0 2px);
+}
+.receipt-rule {
+  border-top: 2px dashed rgba(32, 26, 0, 0.35);
+}
+.receipt :is(a, button, input):focus-visible {
+  outline-color: var(--print);
+}
+.receipt-button {
+  width: 100%;
+  background: var(--print);
+  color: #fff;
+}
+.receipt-button:hover {
+  background: #000;
+}
+.receipt-button:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+.receipt-coupon {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 5px 0 20px;
+  border-radius: 99px;
+  background: #fff;
+}
+.receipt-coupon input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  outline: none;
+  font-size: 16px;
+  color: var(--print);
+}
+.receipt .receipt-coupon input:focus-visible {
+  outline: none;
+}
+.receipt-coupon:focus-within {
+  outline: 2px solid var(--print);
+  outline-offset: 2px;
+}
+.receipt-coupon input::placeholder {
+  color: #6b6340;
+  opacity: 1;
+}
+
+/* Checkout */
+.buy-panel {
+  padding: clamp(20px, 2.6vw, 40px);
+  border: 0;
+  border-radius: 28px;
+  background: var(--surface);
+}
+.buy-field input {
+  width: 100%;
+  height: 56px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  color: var(--ink);
+  font-size: 17px;
+  transition: border-color 0.2s;
+}
+.buy-field input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.buy-field input:hover {
+  border-color: var(--soft);
+}
+.buy .buy-field input:focus-visible {
+  border-color: var(--blue);
+  outline: 1px solid var(--blue);
+  outline-offset: 0;
+}
+.buy-field input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+.buy-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--field);
+  cursor: pointer;
+  isolation: isolate;
+}
+.buy-option:has(:focus-visible) {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.buy-option:has(:checked) {
+  color: #fff;
+}
+.buy-option-mark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 18px;
+  background: #0258b8;
+}
+
+/* Bank card that fills in while typing and turns over for the security code */
+.pay-card {
+  width: min(100%, 400px);
+  aspect-ratio: 1.586;
+  perspective: 1200px;
+  container-type: inline-size;
+}
+.pay-card > div {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pay-card[data-back='true'] > div {
+  transform: rotateY(180deg);
+}
+.pay-card-side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6cqw;
+  padding: 7cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #fff;
+  background: radial-gradient(120% 140% at 100% 0%, #26b2ff 0%, #0582ff 35%, #0258b8 70%, #013a7d 100%);
+  backface-visibility: hidden;
+}
+.pay-card-side + .pay-card-side {
+  transform: rotateY(180deg);
+}
+
+/* Order placed: the receipt comes out of the slot */
+.printer-slot {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  margin: 0 -14px;
+  border-radius: 99px;
+  background: #0f172a;
+  box-shadow: inset 0 -9px 0 -3px #000;
+}
+html.dark .printer-slot {
+  background: #22384f;
+}
+.printer-paper {
+  overflow: clip;
+  margin-top: -9px;
+  padding-inline: 4px;
+}
+.printer-paper > .receipt {
+  border-radius: 0;
+  animation: print 2.4s 0.35s both;
+}
+@keyframes print {
+  0% { transform: translateY(-101%); }
+  18% { transform: translateY(-80%); }
+  26% { transform: translateY(-80%); }
+  48% { transform: translateY(-48%); }
+  56% { transform: translateY(-48%); }
+  78% { transform: translateY(-14%); }
+  84% { transform: translateY(-14%); }
+  100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .printer-paper > .receipt {
+    animation: none;
+  }
+  .money-roll,
+  .pay-card > div,
+  .cart-line-image img {
+    transition: none;
+  }
+}

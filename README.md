@@ -34,7 +34,7 @@ A futuristic, high-performance electronics e-commerce web application inspired b
 - **Styling**: Tailwind CSS 4.3.3
 - **Animations**: Framer Motion 12
 - **Icons**: Lucide React & Figma Vector SVGs
-- **Database**: Mongoose (Ready for MongoDB backend connection)
+- **Database**: PostgreSQL (`pg`), tables in `db/schema.sql`
 - **Language**: TypeScript 5
 
 ---
@@ -46,12 +46,27 @@ A futuristic, high-performance electronics e-commerce web application inspired b
 npm install
 ```
 
-### 2. Run the Development Server
+### 2. Database
+Put a PostgreSQL connection string in `.env.local` as `DATABASE_URL`. `npm run dev` and `npm start` create missing tables by themselves.
+
+- `npm run db`: start the local database (in `.postgres`, not in git) and create missing tables
+- `npm run messages`: show the latest messages from the contact form
+- `npm run admin-password`: set the password of `/admin`, where the messages can be read. `npm run admin-password:online` does the same for the live site
+
+### 3. Run the Development Server
 ```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## ▲ Vercel
+
+1. Import the GitHub repository in Vercel and set `DATABASE_URL` to an online PostgreSQL database (use the pooled connection string).
+2. Every deploy creates missing tables by itself (`vercel-build`).
+3. Set the admin password once with `npm run admin-password:online`.
 
 ---
 

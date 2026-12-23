@@ -1,0 +1,96 @@
+/* Mega sale: a day sky in light mode, the same sky at night in dark mode. */
+.sale {
+  color: #fff;
+  background: #1c7be6;
+}
+.sale-sky {
+  position: absolute;
+  inset: -12% 0;
+}
+.sale-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(0 74 173 / 0.5), rgb(0 98 214 / 0.12) 60%, rgb(255 255 255 / 0.12));
+}
+html:not(.light) .sale {
+  background: #030b1c;
+}
+html:not(.light) .sale-sky::after {
+  background: linear-gradient(rgb(2 7 22 / 0.95), rgb(3 16 48 / 0.86) 55%, rgb(5 52 128 / 0.66));
+}
+.sale-stars {
+  display: none;
+}
+html:not(.light) .sale-stars {
+  display: block;
+  position: absolute;
+  inset: 0 0 35%;
+  background-image:
+    radial-gradient(1.6px 1.6px at 34px 58px, #fff, transparent), radial-gradient(1px 1px at 172px 24px, #cfe4ff, transparent),
+    radial-gradient(1.3px 1.3px at 246px 168px, #fff, transparent), radial-gradient(1px 1px at 96px 214px, #cfe4ff, transparent),
+    radial-gradient(2px 2px at 318px 92px, #fff, transparent);
+  background-size: 370px 260px;
+  mask-image: linear-gradient(#000, transparent);
+}
+/* The phone rises in the middle and pushes the number apart */
+.sale-number {
+  --type: min(33vw, 62svh);
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  display: flex;
+  transform: translate(-50%, -50%);
+  font: 700 var(--type) / 1 var(--font-geist-sans), 'Segoe UI', sans-serif;
+  letter-spacing: -0.07em;
+  white-space: nowrap;
+  gap: calc(var(--part) * min(25vw, 52svh));
+}
+.sale-number > span:first-child {
+  min-width: 1.14em;
+  text-align: right;
+}
+.sale-phone {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: min(96svh, 142vw);
+  aspect-ratio: 1013 / 1553;
+}
+.sale-floater {
+  position: absolute;
+}
+@media (max-width: 1023px) {
+  .sale-number {
+    --type: 40vw;
+    top: 27%;
+    gap: 0;
+  }
+  .sale-phone {
+    height: min(66svh, 150vw);
+  }
+}
+
+/* Best sellers: the product stands taller than its panel */
+.seller-panel {
+  position: relative;
+  height: clamp(280px, 21.5vw, 350px);
+  border-radius: 26px;
+}
+.seller-panel > .palette {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform: scaleY(var(--grow));
+  transform-origin: 50% 100%;
+}
+.seller-product {
+  position: absolute;
+  inset: calc(var(--over, 19) * -1%) 0 0;
+}
+.seller-product img {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.seller:hover .seller-product img {
+  transform: translateY(-3%) scale(1.05);
+}

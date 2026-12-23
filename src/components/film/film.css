@@ -1,0 +1,333 @@
+/* Scroll films (3D speaker and 3D headphones). The motion itself is in src/lib/film. */
+
+.film {
+  --film-word: #0582ff;
+  --film-line: rgba(74, 163, 255, 0.55);
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+}
+html.light .film {
+  --film-word: #ffffff;
+  --film-line: rgba(255, 255, 255, 0.6);
+}
+.film-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  pointer-events: auto;
+}
+.film-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.film-poster {
+  transition: opacity 0.45s;
+}
+[data-film-ready='true'] .film-canvas {
+  opacity: 1;
+}
+[data-film-ready='true'] .film-poster {
+  opacity: 0;
+}
+
+/* --- Speaker: 7.5 screens of scroll + the pinned screen itself --- */
+.speaker-film {
+  height: 850vh;
+  height: 850svh;
+}
+/* Waits, pinned, behind the film. The light slot opens onto it. */
+.film-next {
+  isolation: isolate;
+  z-index: 0;
+  height: 430vh;
+  height: 430svh;
+  margin-top: -190vh;
+  margin-top: -190svh;
+}
+.film-word {
+  position: absolute;
+  visibility: hidden;
+  font: 900 var(--film-font, 20vw) / 1 var(--font-geist-sans), 'Segoe UI', sans-serif;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  will-change: transform;
+}
+.film-word-layer {
+  display: block;
+  color: transparent !important;
+  -webkit-text-stroke: 2px var(--film-line);
+}
+.film-word-layer + .film-word-layer {
+  position: absolute;
+  inset: 0;
+  color: var(--film-word) !important;
+  -webkit-text-stroke: 0;
+}
+.film-word-layer b {
+  display: inline-block;
+  color: inherit !important;
+  font-weight: 900;
+  transform-origin: 50% 86%;
+  will-change: transform;
+}
+.film-caption {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+  opacity: 0;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.film-caption > div {
+  padding: 0 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
+  font-weight: 400;
+  text-align: center;
+}
+.film-caption > div:first-child {
+  border: 0;
+}
+.film-caption strong {
+  display: block;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 600;
+}
+.film-ring {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 60vmax;
+  aspect-ratio: 1;
+  will-change: transform, opacity;
+  border: 1.5px solid #8accff;
+  border-radius: 50%;
+  opacity: 0;
+}
+.film-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  opacity: var(--draw, 0);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.film-label::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: calc(46px * var(--draw, 0));
+  background: rgba(255, 255, 255, 0.65);
+}
+.film-label > span {
+  position: absolute;
+  left: 0;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.film-label small {
+  display: block;
+  opacity: 0.7;
+  font-size: 13px;
+  font-weight: 400;
+}
+.film-label[data-side='1']::before {
+  top: 0;
+}
+.film-label[data-side='1'] > span {
+  top: 54px;
+}
+.film-label[data-side='-1']::before {
+  bottom: 0;
+}
+.film-label[data-side='-1'] > span {
+  bottom: 54px;
+}
+
+/* --- Headphones: 3 screens of scroll + the pinned screen itself --- */
+.headphones-film {
+  height: 400vh;
+  height: 400svh;
+}
+.headphones-stage {
+  background: linear-gradient(35deg, #29b6ff, #0a6fe0 45%, #0258b8 72%, #1c9bff);
+  color: #fff;
+}
+.headphones-word {
+  display: flex;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.2);
+  font: 900 25vw / 1 var(--font-geist-sans), 'Segoe UI', sans-serif;
+  letter-spacing: -0.04em;
+}
+.headphones-word b {
+  font-weight: 900;
+}
+.film-chapter {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  visibility: hidden;
+  opacity: 0;
+}
+.film-bar::before,
+.film-bar i {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.film-bar i {
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
+.film-callout {
+  --angle: -28deg;
+  --reach: 110px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.film-callout::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.25);
+}
+.film-callout::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--reach) * var(--draw, 0));
+  height: 1px;
+  background: #fff;
+  transform: rotate(var(--angle));
+  transform-origin: 0 0;
+}
+.film-callout span {
+  position: absolute;
+  left: 104px;
+  top: -66px;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.film-callout[data-anchor='cushion'] {
+  --angle: -118deg;
+  --reach: 130px;
+}
+.film-callout[data-anchor='cushion'] span {
+  left: -61px;
+  top: -140px;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 1023px) {
+  .film-caption > div {
+    padding: 0 12px;
+    font-size: 11px;
+  }
+  .film-caption strong {
+    font-size: 14px;
+  }
+  .film-label {
+    font-size: 12px;
+  }
+  .film-label small {
+    display: none;
+  }
+  .film-label[data-side]::before {
+    top: 0;
+    bottom: auto;
+    width: calc(14px * var(--draw, 0));
+    height: 1px;
+  }
+  .film-label[data-side] > span {
+    top: 0;
+    bottom: auto;
+    left: 18px;
+    transform: translateY(-50%);
+  }
+  .film-label[data-side='-1']::before {
+    left: auto;
+    right: 0;
+  }
+  .film-label[data-side='-1'] > span {
+    left: auto;
+    right: 18px;
+  }
+  .film-callout,
+  .film-callout[data-anchor='cushion'] {
+    --reach: 56px;
+  }
+  .film-callout span {
+    left: 49px;
+    top: -46px;
+    transform: translateX(-50%);
+    font-size: 13px;
+  }
+  .film-callout[data-anchor='arm'] {
+    --angle: -118deg;
+  }
+  .film-callout[data-anchor='arm'] span,
+  .film-callout[data-anchor='cushion'] span {
+    left: -26px;
+    top: -74px;
+  }
+}
+
+/* Without the film (it could not load) the sections are plain, still screens */
+html[data-film='off'] :is(.speaker-film, .headphones-film) {
+  height: 100vh;
+  height: 100svh;
+}
+html[data-film='off'] .film-next {
+  height: 340vh;
+  height: 340svh;
+  margin-top: 0;
+}
+html[data-film='off'] .film-chapter:last-of-type {
+  visibility: visible;
+  opacity: 1;
+}
+/* Same for visitors who asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .speaker-film,
+  .headphones-film,
+  html .film-next.film-next {
+    height: 100vh;
+    height: 100svh;
+    margin-top: 0;
+  }
+  .film-chapter:last-of-type {
+    visibility: visible;
+    opacity: 1;
+  }
+}

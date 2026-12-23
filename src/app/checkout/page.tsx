@@ -1,459 +1,255 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Banknote, CreditCard, Lock, Smartphone, Truck, Wallet, Zap } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
-import { PageHeroBanner } from '@/components/common/PageHeroBanner';
+import { EmptyCart } from '@/components/cart/EmptyCart';
+import { isPhoto, lineKey } from '@/components/cart/CartLine';
+import { Money } from '@/components/cart/Money';
+import { CouponBox, ReceiptTotals } from '@/components/cart/Receipt';
+import { PayCard } from '@/components/checkout/PayCard';
+import { TextReveal } from '@/components/motion/TextReveal';
 import { useCart } from '@/lib/context/CartContext';
-import { CartItem } from '@/lib/types';
-import {
-  CreditCard,
-  ShieldCheck,
-  Truck,
-  CheckCircle2,
-  Lock,
-  ArrowRight
-} from 'lucide-react';
+import { PAYMENTS, PaymentMethod, SHIPPING, ShippingMethod, formatMoney, priceCart } from '@/lib/cart/pricing';
+import { EASE_OUT } from '@/lib/motion/hooks';
+
+const EMPTY = { fullName: '', email: '', phone: '', streetAddress: '', city: '', postalCode: '', cardNumber: '', cardExpiry: '', cardCvc: '' };
+type FieldName = keyof typeof EMPTY;
+
+const PAYMENT_ICONS = { card: CreditCard, paypal: Wallet, applepay: Smartphone, cod: Banknote };
+
+const digitsOf = (value: string, max: number) => value.replace(/\D/g, '').slice(0, max);
+const FORMAT: Partial<Record<FieldName, (value: string) => string>> = {
+  cardNumber: (v) => digitsOf(v, 16).replace(/(.{4})(?=.)/g, '$1 '),
+  cardExpiry: (v) => digitsOf(v, 4).replace(/^(..)(.+)/, '$1 / $2'),
+  cardCvc: (v) => digitsOf(v, 4),
+};
+
+function isPastExpiry(value: string) {
+  const [month, year] = value.split(' / ').map(Number);
+  // The first day after the card runs out
+  return !(month >= 1 && month <= 12) || new Date(2000 + year, month, 1) <= new Date();
+}
+
+function check(form: typeof EMPTY, payment: PaymentMethod) {
+  const errors: Partial<Record<FieldName, string>> = {};
+  if (!form.fullName.trim()) errors.fullName = 'Enter your full name';
+  if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) errors.email = 'Enter an email like name@example.com';
+  if (form.phone.replace(/\D/g, '').length < 6) errors.phone = 'Enter your phone number';
+  if (!form.streetAddress.trim()) errors.streetAddress = 'Enter your street address';
+  if (!form.city.trim()) errors.city = 'Enter your city';
+  if (!form.postalCode.trim()) errors.postalCode = 'Enter your postal code';
+  if (payment === 'card') {
+    if (form.cardNumber.replace(/\s/g, '').length < 15) errors.cardNumber = 'Enter the full card number';
+    if (form.cardExpiry.length < 7 || isPastExpiry(form.cardExpiry)) errors.cardExpiry = 'Enter a date that has not passed';
+    if (form.cardCvc.length < 3) errors.cardCvc = 'Enter the 3 or 4 digits';
+  }
+  return errors;
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, cartSubtotal, clearCart } = useCart();
+  const { cart, coupon, isCartReady, lastOrder, placeOrder } = useCart();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [shipping, setShipping] = useState<ShippingMethod>('standard');
+  const [payment, setPayment] = useState<PaymentMethod>('card');
+  const [cardBack, setCardBack] = useState(false);
+  const [placed, setPlaced] = useState(false);
 
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    country: 'United States',
-    streetAddress: '',
-    city: '',
-    state: '',
-    postalCode: '',
-    cardNumber: '',
-    cardExpiry: '',
-    cardCvc: '',
-  });
+  // Next keeps this page alive in the background after leaving it, so reset it for
+  // the next order and do not hold on to the card details
+  useEffect(
+    () => () => {
+      setPlaced(false);
+      setCardBack(false);
+      setForm((prev) => ({ ...prev, cardNumber: '', cardExpiry: '', cardCvc: '' }));
+    },
+    []
+  );
 
-  const [shippingMethod, setShippingMethod] = useState<'standard' | 'express'>('standard');
-  const [paymentMethod, setPaymentMethod] = useState<'card' | 'paypal' | 'applepay' | 'cod'>('card');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  // The cart is empty once the order is placed, so until the next page opens the order itself is shown
+  const items = placed && lastOrder ? lastOrder.items : cart;
+  const totals = placed && lastOrder ? lastOrder.totals : priceCart(cart, coupon, shipping);
 
-  const shippingCost = shippingMethod === 'express' ? 15.0 : 0.0;
-  const estimatedTax = cartSubtotal * 0.08;
-  const orderTotal = cartSubtotal + shippingCost + estimatedTax;
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    setTimeout(() => {
-      // Clear cart and redirect to confirmation
-      clearCart();
-      router.push('/payment-confirmation');
-    }, 1200);
+    if (placed) return;
+    const found = check(form, payment);
+    setErrors(found);
+    const first = (Object.keys(EMPTY) as FieldName[]).find((name) => found[name]);
+    if (first) {
+      const input = formRef.current?.elements.namedItem(first) as HTMLInputElement | null;
+      input?.focus({ preventScroll: true });
+      input?.scrollIntoView({ block: 'center' });
+      return;
+    }
+    setPlaced(true);
+    placeOrder({
+      name: form.fullName.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      address: `${form.streetAddress.trim()}, ${form.city.trim()} ${form.postalCode.trim()}`,
+      shipping,
+      payment,
+    });
+    router.push('/payment-confirmation');
   };
+
+  const field = (name: FieldName, label: string, props: React.InputHTMLAttributes<HTMLInputElement>, className = '') => (
+    <div className={`buy-field ${className}`}>
+      <label htmlFor={name} className="block mb-2 text-base font-medium">
+        {label}
+      </label>
+      <input
+        id={name}
+        name={name}
+        value={form[name]}
+        onChange={(e) => {
+          const value = FORMAT[name]?.(e.target.value) ?? e.target.value;
+          setForm((prev) => ({ ...prev, [name]: value }));
+          if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
+        }}
+        aria-invalid={!!errors[name]}
+        aria-describedby={errors[name] ? `${name}-error` : undefined}
+        {...props}
+      />
+      {errors[name] && (
+        <p id={`${name}-error`} className="mt-1.5 text-base text-[var(--error)]">
+          {errors[name]}
+        </p>
+      )}
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#020d18] text-slate-900 dark:text-white flex flex-col transition-colors duration-200">
-      <Header activeNav="shop" />
+    <div className="min-h-screen bg-white dark:bg-[#020d18] flex flex-col">
+      <Header activeNav="cart" />
 
-      {/* Hero Banner with Figma breadcrumbs and background */}
-      <PageHeroBanner
-        title="Checkout"
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'My Cart', href: '/cart' },
-          { label: 'Checkout' },
-        ]}
-        subtitle="Complete your shipping destination and payment details securely."
-      />
-
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-[84px] py-12 sm:py-16">
-        <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-          {/* Left Form: Billing & Payment Information */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* 1. Billing & Shipping Address */}
-            <div className="bg-white dark:bg-[#041221] rounded-2xl border border-slate-200 dark:border-[#449df6]/30 p-6 sm:p-8 space-y-6 shadow-sm dark:shadow-xl">
-              <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div className="w-8 h-8 rounded-full bg-[#0582ff]/20 text-[#0582ff] font-bold flex items-center justify-center text-sm">
-                  1
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Billing Information</h3>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5 sm:col-span-2">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Full Name <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="fullName"
-                    required
-                    placeholder="Enter Full Name"
-                    value={formData.fullName}
-                    onChange={handleChange}
-                    className="w-full bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0582ff]"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Email Address <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    placeholder="Enter E-mail"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="w-full bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0582ff]"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Phone Number <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    required
-                    placeholder="Enter Phone Number"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    className="w-full bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0582ff]"
-                  />
-                </div>
-
-                <div className="space-y-1.5 sm:col-span-2">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Street Address <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="streetAddress"
-                    required
-                    placeholder="House number and street name"
-                    value={formData.streetAddress}
-                    onChange={handleChange}
-                    className="w-full bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0582ff]"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    City <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="city"
-                    required
-                    placeholder="City / District"
-                    value={formData.city}
-                    onChange={handleChange}
-                    className="w-full bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0582ff]"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Postal Code <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="postalCode"
-                    required
-                    placeholder="Postal / ZIP Code"
-                    value={formData.postalCode}
-                    onChange={handleChange}
-                    className="w-full bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0582ff]"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* 2. Shipping Method */}
-            <div className="bg-white dark:bg-[#041221] rounded-2xl border border-slate-200 dark:border-[#449df6]/30 p-6 sm:p-8 space-y-6 shadow-sm dark:shadow-xl">
-              <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div className="w-8 h-8 rounded-full bg-[#0582ff]/20 text-[#0582ff] font-bold flex items-center justify-center text-sm">
-                  2
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Shipping Method</h3>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label
-                  onClick={() => setShippingMethod('standard')}
-                  className={`p-4 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                    shippingMethod === 'standard'
-                      ? 'border-[#0582ff] bg-[#0582ff]/10 dark:bg-[#0582ff]/10'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#020d18]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Truck className="w-5 h-5 text-[#0582ff]" />
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">Standard Delivery</h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">3 - 5 Business Days</p>
-                    </div>
+      <main className="buy flex-1 w-full max-w-[1440px] mx-auto px-5 lg:px-20 pb-24 lg:pb-32">
+        {!isCartReady ? (
+          <div className="min-h-[70svh]" />
+        ) : items.length === 0 ? (
+          <EmptyCart />
+        ) : (
+          <>
+            <TextReveal as="h1" text="Checkout" className="buy-title pt-10 lg:pt-16 pb-8 lg:pb-12" />
+            <form ref={formRef} onSubmit={submit} noValidate className="grid lg:grid-cols-[1fr_400px] gap-6 lg:gap-10 items-start">
+              <div className="space-y-4 min-w-0">
+                <fieldset className="buy-panel min-w-0">
+                  <legend className="float-left mb-6 text-[26px] font-semibold tracking-[-0.03em]">Billing Information</legend>
+                  <div className="clear-both grid sm:grid-cols-2 gap-x-4 gap-y-5">
+                    {field('fullName', 'Full Name', { autoComplete: 'name' }, 'sm:col-span-2')}
+                    {field('email', 'Email Address', { type: 'email', autoComplete: 'email' })}
+                    {field('phone', 'Phone Number', { type: 'tel', autoComplete: 'tel' })}
+                    {field('streetAddress', 'Street Address', { autoComplete: 'street-address' }, 'sm:col-span-2')}
+                    {field('city', 'City', { autoComplete: 'address-level2' })}
+                    {field('postalCode', 'Postal Code', { autoComplete: 'postal-code' })}
                   </div>
-                  <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">FREE</span>
-                </label>
+                </fieldset>
 
-                <label
-                  onClick={() => setShippingMethod('express')}
-                  className={`p-4 rounded-xl border flex items-center justify-between cursor-pointer transition-all ${
-                    shippingMethod === 'express'
-                      ? 'border-[#0582ff] bg-[#0582ff]/10 dark:bg-[#0582ff]/10'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#020d18]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Truck className="w-5 h-5 text-amber-500 dark:text-amber-400" />
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">Express Priority</h4>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">1 - 2 Business Days</p>
-                    </div>
+                <fieldset className="buy-panel min-w-0">
+                  <legend className="float-left mb-6 text-[26px] font-semibold tracking-[-0.03em]">Shipping Method</legend>
+                  <div className="clear-both grid sm:grid-cols-2 gap-3">
+                    {(Object.keys(SHIPPING) as ShippingMethod[]).map((id) => {
+                      const Icon = id === 'express' ? Zap : Truck;
+                      return (
+                        <label key={id} className="buy-option">
+                          <input type="radio" name="shipping" value={id} checked={shipping === id} onChange={() => setShipping(id)} className="sr-only" />
+                          {shipping === id && <motion.span layoutId="shipping-mark" className="buy-option-mark" transition={{ duration: 0.45, ease: EASE_OUT }} />}
+                          <Icon size={24} className="shrink-0" aria-hidden="true" />
+                          <span className="flex-1 leading-snug">
+                            <span className="block text-[17px] font-semibold">{SHIPPING[id].label}</span>
+                            <span className="block text-base">{SHIPPING[id].days}</span>
+                          </span>
+                          <span className="text-[17px] font-semibold">{SHIPPING[id].price ? formatMoney(SHIPPING[id].price) : 'Free'}</span>
+                        </label>
+                      );
+                    })}
                   </div>
-                  <span className="text-sm font-bold text-slate-900 dark:text-white">$15.00</span>
-                </label>
-              </div>
-            </div>
+                </fieldset>
 
-            {/* 3. Payment Method */}
-            <div className="bg-white dark:bg-[#041221] rounded-2xl border border-slate-200 dark:border-[#449df6]/30 p-6 sm:p-8 space-y-6 shadow-sm dark:shadow-xl">
-              <div className="flex items-center gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div className="w-8 h-8 rounded-full bg-[#0582ff]/20 text-[#0582ff] font-bold flex items-center justify-center text-sm">
-                  3
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">Payment Method</h3>
+                <fieldset className="buy-panel min-w-0">
+                  <legend className="float-left mb-6 text-[26px] font-semibold tracking-[-0.03em]">Payment Method</legend>
+                  <div className="clear-both grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {(Object.keys(PAYMENTS) as PaymentMethod[]).map((id) => {
+                      const Icon = PAYMENT_ICONS[id];
+                      return (
+                        <label key={id} className="buy-option">
+                          <input type="radio" name="payment" value={id} checked={payment === id} onChange={() => setPayment(id)} className="sr-only" />
+                          {payment === id && <motion.span layoutId="payment-mark" className="buy-option-mark" transition={{ duration: 0.45, ease: EASE_OUT }} />}
+                          <Icon size={24} className="shrink-0" aria-hidden="true" />
+                          <span className="text-[17px] font-semibold">{PAYMENTS[id]}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+
+                  <AnimatePresence initial={false}>
+                    {payment === 'card' && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.5, ease: EASE_OUT }}
+                        // Room for the focus rings, which overflow would cut off
+                        className="overflow-hidden -mx-1 px-1 pb-1"
+                      >
+                        <div className="pt-8 grid xl:grid-cols-[1fr_1.05fr] gap-8 items-center">
+                          <PayCard number={form.cardNumber} name={form.fullName} expiry={form.cardExpiry} cvc={form.cardCvc} back={cardBack} />
+                          <div className="grid grid-cols-2 gap-x-4 gap-y-5 items-start">
+                            {field('cardNumber', 'Card Number', { inputMode: 'numeric', autoComplete: 'cc-number' }, 'col-span-2')}
+                            {field('cardExpiry', 'Expiration Date', { inputMode: 'numeric', autoComplete: 'cc-exp', placeholder: 'MM / YY' })}
+                            {field('cardCvc', 'CVC', {
+                              type: 'password',
+                              inputMode: 'numeric',
+                              autoComplete: 'cc-csc',
+                              onFocus: () => setCardBack(true),
+                              onBlur: () => setCardBack(false),
+                            })}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </fieldset>
               </div>
 
-              {/* Payment selector tabs */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('card')}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer transition-all ${
-                    paymentMethod === 'card'
-                      ? 'border-[#0582ff] bg-[#0582ff]/10 text-[#0582ff] dark:text-white font-semibold'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#020d18] text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  <CreditCard className="w-5 h-5" />
-                  <span className="text-xs">Credit Card</span>
+              <section aria-label="Order review" className="receipt min-w-0 lg:sticky lg:top-24">
+                <h2 className="mb-5 text-2xl font-semibold tracking-[-0.03em]">Order Review</h2>
+                <ul className="space-y-3 max-h-[208px] overflow-y-auto" data-lenis-prevent={items.length > 3 ? '' : undefined}>
+                  {items.map((item) => (
+                    <li key={lineKey(item)} className="flex items-center gap-3">
+                      <span className="relative shrink-0 w-[60px] h-[60px] rounded-[14px] bg-white overflow-hidden">
+                        <Image src={item.product.thumbnail} alt="" fill sizes="60px" className={isPhoto(item.product.thumbnail) ? 'object-cover' : 'object-contain p-1'} />
+                      </span>
+                      <span className="flex-1 min-w-0 leading-snug">
+                        <span className="block text-[17px] font-semibold truncate">{item.product.name}</span>
+                        <span className="block text-base">Qty: {item.quantity}</span>
+                      </span>
+                      <span className="text-[17px] font-semibold tabular-nums">
+                        <Money value={item.product.price * item.quantity} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="receipt-rule my-5" />
+                <CouponBox />
+                <div className="receipt-rule my-5" />
+                <ReceiptTotals totals={totals} />
+                <button type="submit" disabled={placed} className="buy-button receipt-button mt-5">
+                  <Lock size={18} aria-hidden="true" />
+                  {placed ? 'Placing Order...' : 'Place Order'}
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('paypal')}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer transition-all ${
-                    paymentMethod === 'paypal'
-                      ? 'border-[#0582ff] bg-[#0582ff]/10 text-[#0582ff] dark:text-white font-semibold'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#020d18] text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  <div className="w-5 h-5 relative">
-                    <Image
-                      src="/assets/figma/imgPal.svg"
-                      alt="PayPal"
-                      width={20}
-                      height={20}
-                    />
-                  </div>
-                  <span className="text-xs">PayPal</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('applepay')}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer transition-all ${
-                    paymentMethod === 'applepay'
-                      ? 'border-[#0582ff] bg-[#0582ff]/10 text-[#0582ff] dark:text-white font-semibold'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#020d18] text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  <div className="w-5 h-5 relative">
-                    <Image
-                      src="/assets/figma/imgPay.svg"
-                      alt="Apple Pay"
-                      width={20}
-                      height={20}
-                    />
-                  </div>
-                  <span className="text-xs">Apple Pay</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('cod')}
-                  className={`p-3 rounded-xl border flex flex-col items-center gap-2 cursor-pointer transition-all ${
-                    paymentMethod === 'cod'
-                      ? 'border-[#0582ff] bg-[#0582ff]/10 text-[#0582ff] dark:text-white font-semibold'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#020d18] text-slate-600 dark:text-slate-400'
-                  }`}
-                >
-                  <Truck className="w-5 h-5" />
-                  <span className="text-xs">Cash On Delivery</span>
-                </button>
-              </div>
-
-              {/* Card Inputs */}
-              {paymentMethod === 'card' && (
-                <div className="space-y-4 pt-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      Card Number
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="4123 4567 8901 2345"
-                      value={formData.cardNumber}
-                      onChange={(e) =>
-                        setFormData({ ...formData, cardNumber: e.target.value })
-                      }
-                      className="w-full bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0582ff]"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        Expiration Date
-                      </label>
-                      <input
-                        type="text"
-                        placeholder="MM / YY"
-                        value={formData.cardExpiry}
-                        onChange={(e) =>
-                          setFormData({ ...formData, cardExpiry: e.target.value })
-                        }
-                        className="w-full bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0582ff]"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                        CVV / CVC
-                      </label>
-                      <input
-                        type="password"
-                        placeholder="123"
-                        maxLength={4}
-                        value={formData.cardCvc}
-                        onChange={(e) =>
-                          setFormData({ ...formData, cardCvc: e.target.value })
-                        }
-                        className="w-full bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#0582ff]"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Right Summary Sidebar from Figma */}
-          <div className="bg-white dark:bg-[#041221] rounded-2xl border border-slate-200 dark:border-[#449df6]/30 p-6 sm:p-8 space-y-6 shadow-sm dark:shadow-xl sticky top-24">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-white pb-4 border-b border-slate-100 dark:border-slate-800">
-              Order Review
-            </h3>
-
-            {/* Mini Items summary */}
-            <div className="space-y-3 max-h-60 overflow-y-auto pr-1 divide-y divide-slate-100 dark:divide-slate-800/60">
-              {cart.length === 0 ? (
-                <div className="text-xs text-slate-500 dark:text-slate-400 py-2">
-                  No items in cart.{' '}
-                  <Link href="/shop" className="text-[#0582ff] underline font-medium">
-                    Add products
-                  </Link>
-                </div>
-              ) : (
-                cart.map((item: CartItem) => (
-                  <div
-                    key={`${item.product._id}-${item.selectedColor || 'default'}`}
-                    className="pt-3 first:pt-0 flex items-center justify-between gap-3 text-xs"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="relative w-10 h-10 rounded-lg bg-slate-50 dark:bg-[#020d18] border border-slate-200 dark:border-slate-800 shrink-0 p-1">
-                        <Image
-                          src={item.product.thumbnail || item.product.images?.[0] || '/assets/figma/imgImage66.png'}
-                          alt={item.product.name}
-                          fill
-                          className="object-contain"
-                        />
-                      </div>
-                      <div className="truncate">
-                        <p className="font-semibold text-slate-900 dark:text-white truncate">{item.product.name}</p>
-                        <p className="text-slate-500 dark:text-slate-400">Qty: {item.quantity}</p>
-                      </div>
-                    </div>
-                    <span className="font-bold text-slate-800 dark:text-slate-200 shrink-0">
-                      ${(item.product.price * item.quantity).toFixed(2)}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-
-            {/* Totals */}
-            <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800 text-sm">
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                <span>Subtotal</span>
-                <span className="font-semibold text-slate-900 dark:text-white">
-                  ${cartSubtotal.toFixed(2)}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                <span>Shipping</span>
-                <span className="font-semibold text-slate-900 dark:text-white">
-                  {shippingCost === 0 ? 'FREE' : `$${shippingCost.toFixed(2)}`}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-600 dark:text-slate-300">
-                <span>Estimated Tax (8%)</span>
-                <span className="font-semibold text-slate-900 dark:text-white">
-                  ${estimatedTax.toFixed(2)}
-                </span>
-              </div>
-              <div className="flex justify-between text-base font-bold text-slate-900 dark:text-white pt-3 border-t border-slate-100 dark:border-slate-800">
-                <span>Total</span>
-                <span className="text-[#0582ff] font-bold">${orderTotal.toFixed(2)}</span>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-4 rounded-xl bg-[#0582ff] hover:bg-[#046fd8] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(5,130,255,0.4)] transition-all cursor-pointer disabled:opacity-50"
-            >
-              {isSubmitting ? (
-                <span>Processing Order...</span>
-              ) : (
-                <>
-                  <Lock className="w-4 h-4" />
-                  <span>Place Order • ${orderTotal.toFixed(2)}</span>
-                </>
-              )}
-            </button>
-
-            <div className="flex items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400 pt-1">
-              <ShieldCheck className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
-              <span>Encrypted payment guaranteed</span>
-            </div>
-          </div>
-        </form>
+              </section>
+            </form>
+          </>
+        )}
       </main>
 
       <Footer />

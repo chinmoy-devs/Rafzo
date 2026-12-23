@@ -1,43 +1,42 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Header } from '@/components/layout/Header';
 import { HeroSection } from '@/components/home/HeroSection';
 import { CategorySection } from '@/components/home/CategorySection';
 import { FeaturedProductsSection } from '@/components/home/FeaturedProductsSection';
+import { HeadphonesSection } from '@/components/home/HeadphonesSection';
 import { NewArrivalsSection } from '@/components/home/NewArrivalsSection';
 import { ClientTestimonialSection } from '@/components/home/ClientTestimonialSection';
 import { BestSellingBentoSection } from '@/components/home/BestSellingBentoSection';
+import { VelocityMarquee } from '@/components/motion/VelocityMarquee';
+import { smoothScrollTo } from '@/lib/motion/smoothScroll';
 import { Footer } from '@/components/layout/Footer';
 
 export default function Home() {
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const handleSearchChange = (term: string) => {
-    setSearchTerm(term);
-    const elem = document.getElementById('featured');
-    if (elem) elem.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleCategorySelect = (slug: string) => {
-    const elem = document.getElementById('featured');
-    if (elem) elem.scrollIntoView({ behavior: 'smooth' });
+  const handleCategorySelect = () => {
+    smoothScrollTo('#featured');
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#020d18] text-slate-900 dark:text-white selection:bg-[#0582ff] selection:text-white transition-colors duration-200">
       {/* Figma Dev Mode Header */}
-      <Header onSearchChange={handleSearchChange} />
+      <Header />
 
       <main className="flex-1">
-        {/* 1. Hero Section */}
+        {/* 1. Hero Section: grows into the 3D speaker film */}
         <HeroSection />
 
         {/* 2. Shop By Category */}
-        <CategorySection onSelectCategory={handleCategorySelect} />
+        <CategorySection afterFilm onSelectCategory={handleCategorySelect} />
+
+        <VelocityMarquee items={['Smartwatches', 'Earbuds', 'Headphones', 'Speakers']} />
 
         {/* 3. Featured Products */}
         <FeaturedProductsSection />
+
+        {/* 3D headphones that turn with the scroll */}
+        <HeadphonesSection />
 
         {/* 4. New Arrivals Product & Upgrade Your Tech Flash Deal */}
         <NewArrivalsSection />
