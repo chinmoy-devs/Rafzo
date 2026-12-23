@@ -49,7 +49,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       </Suspense>
       <motion.div
         aria-hidden="true"
-        className="fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-[#0258b8] via-[#0582ff] to-[#7cc4ff] pointer-events-none"
+        className="scroll-line fixed inset-x-0 top-0 z-[60] h-[2px] origin-left bg-gradient-to-r from-[#0258b8] via-[#0582ff] to-[#7cc4ff] pointer-events-none"
         style={{ scaleX: scrollYProgress }}
       />
       {children}

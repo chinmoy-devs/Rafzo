@@ -1,6 +1,20 @@
 import type { Palette } from '@/components/home/palette';
 import type { Product } from '@/lib/types';
 
+/** What search engines get to see. Empty means: made from the product itself. */
+export interface Seo {
+  title?: string;
+  description?: string;
+  keywords?: string;
+  canonical?: string;
+  /** Asks search engines to leave the page out. */
+  hidden?: boolean;
+  /** Links on the page should not count. */
+  nofollow?: boolean;
+  /** Own JSON-LD in place of the automatic one. */
+  schema?: string;
+}
+
 /** One product of the shop. Every page takes name, price, stock and picture from here. */
 export interface CatalogProduct extends Palette {
   /** Also its address: /products/<slug> */
@@ -39,6 +53,10 @@ export interface CatalogProduct extends Palette {
   highlights: { title: string; note: string }[];
   specs: [label: string, value: string][];
   reviews?: { author: string; rating: number; comment: string }[];
+  /** More pictures, shown below the details. */
+  gallery?: { src: string; alt: string }[];
+  video?: string;
+  seo?: Seo;
 }
 
 const FIGMA = '/assets/figma/';
@@ -47,7 +65,8 @@ const WHITE = { name: 'White', hex: '#ffffff' };
 const RED = { name: 'Red', hex: '#ef4444' };
 const GREEN = { name: 'Green', hex: '#22c55e' };
 
-// Descriptions, highlights and specs are sample text until the real product details are filled in
+// The first products of the shop. "npm run db" copies them into an empty database, and from then on
+// /admin/products is the place to change them. The pages fall back to this list when there is no database.
 export const CATALOG: CatalogProduct[] = [
   {
     slug: 'smartphones',
@@ -479,7 +498,14 @@ export const CATALOG: CatalogProduct[] = [
   },
 ];
 
-export const findProduct = (slug: string) => CATALOG.find((product) => product.slug === slug);
+const findProduct = (slug: string) => CATALOG.find((product) => product.slug === slug);
+
+/** The home page is designed around these products, so the admin cannot delete, hide or rename the address of one. */
+export const HOME_SLUGS = [
+  'smartphones', 'laptops', 'headphones', 'smartwatches', 'speakers', 'cameras', 'printers', 'gaming',
+  'sonicwave-max', 'areobook-ultra-15g', 'pulsebuds-pro', 'aerophone-16-pro',
+  'airbeat-pro-2', 'boombox-mini', 'pulsefit-s2',
+];
 
 /** For the slugs that sections name themselves: a typing mistake stops the build instead of hiding a product. */
 export function getProduct(slug: string) {
@@ -506,6 +532,7 @@ export const toCartProduct = (p: CatalogProduct): Product => ({
   stock: p.stock,
   images: [p.image],
   thumbnail: p.image,
+  photo: p.photo ?? false,
   description: p.description,
   highlights: p.highlights.map((h) => h.title),
   specs: Object.fromEntries(p.specs),
@@ -513,9 +540,9 @@ export const toCartProduct = (p: CatalogProduct): Product => ({
 });
 
 /** Other products to look at: the same kind first, and only what can be bought. */
-export function relatedTo(product: CatalogProduct, count = 4) {
+export function relatedTo(catalog: CatalogProduct[], product: CatalogProduct, count = 4) {
   // Starts after the product itself, so every page suggests something else
-  const at = CATALOG.indexOf(product);
-  const others = [...CATALOG.slice(at + 1), ...CATALOG.slice(0, at)].filter((p) => p.stock > 0);
+  const at = catalog.findIndex(({ slug }) => slug === product.slug);
+  const others = [...catalog.slice(at + 1), ...catalog.slice(0, at)].filter((p) => p.stock > 0);
   return [...others.filter((p) => p.label === product.label), ...others.filter((p) => p.label !== product.label)].slice(0, count);
 }

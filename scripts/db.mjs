@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { setTimeout } from 'node:timers/promises';
+import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -73,9 +74,84 @@ async function startLocal(url) {
   }
 }
 
+/** Fills the empty tables of a new shop. Each part runs once, so what the admin deletes stays deleted. */
+async function seed(client) {
+  const once = async (name, work) => {
+    await client.query('begin');
+    try {
+      const { rowCount } = await client.query('insert into shop_seeds (name) values ($1) on conflict do nothing', [name]);
+      if (rowCount) await work();
+      await client.query('commit');
+    } catch (error) {
+      await client.query('rollback');
+      throw error;
+    }
+  };
+  const load = (file) => import(pathToFileURL(join(ROOT, 'src', 'lib', 'data', file)));
+
+  await once('catalog', async () => {
+    const { CATALOG } = await load('catalog.ts');
+    for (const { slug, name, category, price, oldPrice, stock, reviews, ...details } of CATALOG) {
+      await client.query('insert into categories (name) values ($1) on conflict do nothing', [category]);
+      await client.query(
+        `insert into catalog (slug, category_id, name, price, old_price, stock, details)
+         values ($1, (select id from categories where name = $2), $3, $4, $5, $6, $7)`,
+        [slug, category, name, price, oldPrice ?? null, stock, JSON.stringify(details)]
+      );
+      for (const review of reviews ?? []) {
+        await client.query('insert into reviews (name, product, product_slug, rating, quote) values ($1, $2, $3, $4, $5)', [
+          review.author, name, slug, review.rating, review.comment,
+        ]);
+      }
+    }
+  });
+  await once('reviews', async () => {
+    const { STARTER_REVIEWS } = await load('reviews.ts');
+    for (const r of STARTER_REVIEWS) {
+      await client.query(
+        'insert into reviews (name, role, product, rating, quote, on_home, written_on) values ($1, $2, $3, $4, $5, true, current_date - $6::int)',
+        [r.name, r.role, r.product, r.rating, r.quote, r.days]
+      );
+    }
+  });
+  await once('faqs', async () => {
+    const { STARTER_FAQS } = await load('faqs.ts');
+    for (const [i, { question, answer }] of STARTER_FAQS.entries()) {
+      await client.query('insert into faqs (question, answer, position) values ($1, $2, $3)', [question, answer, i]);
+    }
+  });
+  // A draft, so nobody sees it until it is published in /admin
+  await once('posts', () =>
+    client.query('insert into posts (slug, title, excerpt, body, tag, tone, cover) values ($1, $2, $3, $4, $5, $6, $7)', [
+      'your-first-article',
+      'Your first article',
+      'This text stands on the card in the blog.',
+      `This is a draft to start from. Change it, then press Publish now.
+
+## A heading makes a new part
+
+Select words and press a button above to make them **bold** or *italic*, or to link them to [the shop](/shop).
+
+- A list starts with a dash
+- One line for each point
+
+> A quote stands out from the rest of the text.`,
+      'News',
+      3,
+      '/assets/figma/imgMagnificSleekSpeakerOnMinimalistSurface775651.png',
+    ])
+  );
+  await once('coupons', () =>
+    client.query("insert into coupons (code, percent) values ('RAFZO50', 50), ('MEGA50', 50), ('TECH25', 25), ('DISCOUNT25', 25), ('RAFZO2026', 15) on conflict do nothing")
+  );
+}
+
 async function up(url) {
   if (existsSync(BIN) && url.hostname === '127.0.0.1') await startLocal(url);
-  await connected(url, (client) => client.query(readFileSync(join(ROOT, 'db', 'schema.sql'), 'utf8')));
+  await connected(url, async (client) => {
+    await client.query(readFileSync(join(ROOT, 'db', 'schema.sql'), 'utf8'));
+    await seed(client);
+  });
   console.log('Database is ready.');
 }
 

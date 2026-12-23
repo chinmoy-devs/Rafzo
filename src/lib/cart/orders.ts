@@ -17,7 +17,7 @@ export function deliveryDay(order: Order) {
   return day;
 }
 
-const digits = (value: string) => value.replace(/\D/g, '');
+export const digits = (value: string) => value.replace(/\D/g, '');
 
 /** An order opens only with its number and the email or phone it was placed with. */
 export function findOrder(orders: Order[], number: string, contact: string) {
@@ -68,7 +68,7 @@ export const SAMPLE_ORDER: Order = {
   phone: '',
   address: '123 Tech Avenue, New York, USA',
   items: SAMPLE_ITEMS,
-  totals: priceCart(SAMPLE_ITEMS, '', 'express'),
+  totals: priceCart(SAMPLE_ITEMS, 0, 'express'),
   shipping: 'express',
   payment: 'card',
 };

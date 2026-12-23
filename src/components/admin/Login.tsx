@@ -10,7 +10,7 @@ export function Login({ ready }: { ready: boolean }) {
   const [error, action, pending] = useActionState(logIn, '');
 
   return (
-    <div className="admin-login">
+    <div role="main" className="mail admin admin-login">
       <Link href="/" className="admin-logo admin-logo-large">
         <Image src="/assets/rafzo-logo.webp" alt="Rafzo, back to the shop" fill sizes="200px" priority className="object-contain" />
       </Link>
@@ -20,16 +20,17 @@ export function Login({ ready }: { ready: boolean }) {
         {ready ? (
           <>
             <div className="letter-field mt-9">
+              <label htmlFor="admin-login">Email or name</label>
+              <input id="admin-login" name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus maxLength={254} defaultValue="admin" />
+            </div>
+            <div className="letter-field mt-7">
               <label htmlFor="admin-password">Password</label>
-              {/* Tells password managers which account this password belongs to */}
-              <input name="username" autoComplete="username" value="admin" readOnly hidden />
               <input
                 id="admin-password"
                 name="password"
                 type="password"
                 autoComplete="current-password"
                 required
-                autoFocus
                 maxLength={200}
                 aria-invalid={Boolean(error)}
                 aria-describedby="admin-error"

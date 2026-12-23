@@ -6,8 +6,10 @@ import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowRight, Moon, Package, Search, ShoppingBag, Sun } from 'lucide-react';
 import { useCart } from '@/lib/context/CartContext';
+import { useSite } from '@/lib/context/CatalogContext';
 import { smoothScrollTo } from '@/lib/motion/smoothScroll';
 import { toggleTheme } from '@/lib/motion/theme';
+import { toneAt } from '@/lib/tones';
 import { Palette, paletteVars, vars } from '@/components/home/palette';
 import './header.css';
 
@@ -31,14 +33,32 @@ const MENU: MenuItem[] = [
   { id: 'categories', label: 'Categories', href: '/shop#categories', image: '/assets/figma/imgMagnificSleekBlackHeadphones88051.png', zoom: 1.6, light: ['#ffcb3d', '#2f2400', '#6b5200'], dark: ['#d9a21b', '#221900', '#221900'] },
   { id: 'discount', label: 'Discounts', href: '/discount', image: '/assets/figma/imgImage59.png', zoom: 1.05, light: ['#bfe573', '#1b2a04', '#3f5f0c'], dark: ['#5c8019', '#f4ffdc', '#dcff96'] },
   { id: 'about', label: 'About Us', href: '/about', image: '/assets/figma/imgRealisticDigitalPhotoCameraTripod1.png', zoom: 1.1, light: ['#cfd8e3', '#10151c', '#0258b8'], dark: ['#4c5c70', '#f1f6fc', '#a9d1ff'] },
+  { id: 'blog', label: 'Blog', href: '/blog', image: '/assets/figma/imgImage56.png', zoom: 1.35, light: ['#ffc2cb', '#3a0717', '#a3183f'], dark: ['#7c2740', '#ffe9ed', '#ffb3c1'] },
   { id: 'support', label: 'Support', href: '/contact', image: '/assets/film/smartwatch.webp', zoom: 1.45, light: ['#7fd9b1', '#062a1d', '#0b6a46'], dark: ['#1b7f5b', '#e4fbf1', '#7cf0c0'] },
 ];
 const BAR = MENU.filter((item) => ['home', 'shop', 'categories', 'support'].includes(item.id));
+
+/** The message of the shop, above everything else. Scrolls away with the page. */
+function Strip() {
+  const { banner } = useSite();
+  if (!banner) return null;
+  const { message, link, linkLabel, tone } = banner;
+  const text = linkLabel && <u>{linkLabel}</u>;
+  return (
+    <aside className="palette site-strip" style={paletteVars(toneAt(tone))} aria-label="News">
+      <p>
+        {message} {link && (link.startsWith('/') ? <Link href={link}>{text || 'More'}</Link> : <a href={link}>{text || 'More'}</a>)}
+      </p>
+    </aside>
+  );
+}
 
 export const Header: React.FC<HeaderProps> = ({ onSearchChange, activeNav }) => {
   const pathname = usePathname();
   const router = useRouter();
   const { totalCartItems } = useCart();
+  const { hasBlog } = useSite();
+  const menu = MENU.filter(({ id }) => id !== 'blog' || hasBlog);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // The pictures in the menu load when it is first opened
@@ -102,7 +122,8 @@ export const Header: React.FC<HeaderProps> = ({ onSearchChange, activeNav }) => 
 
   return (
     <>
-      <header className="site-nav" data-mode={open ? 'open' : scrolled ? 'pill' : 'top'}>
+      <Strip />
+      <header className="site-nav" data-mode={open ? 'open' : scrolled ? 'pill' : 'top'} data-scrolled={scrolled}>
         <div className="site-nav-island">
           <div className="site-nav-bar">
             <Link href="/" className="site-nav-logo" onClick={() => show(false)}>
@@ -167,7 +188,7 @@ export const Header: React.FC<HeaderProps> = ({ onSearchChange, activeNav }) => 
               <div className="site-nav-content" data-lenis-prevent>
                 <div className="grid md:grid-cols-[1fr_300px] gap-4">
                   <nav aria-label="Menu" onPointerLeave={() => setPointed(null)}>
-                    {MENU.map((item, i) => (
+                    {menu.map((item, i) => (
                       <Link
                         key={item.id}
                         href={item.href}
@@ -185,7 +206,7 @@ export const Header: React.FC<HeaderProps> = ({ onSearchChange, activeNav }) => 
                   </nav>
                   <div className="palette site-nav-preview hidden md:block" style={paletteVars(shown)} aria-hidden="true">
                     {opened &&
-                      MENU.map((item) => (
+                      menu.map((item) => (
                         <div key={item.id} data-on={item === shown}>
                           <Image src={item.image} alt="" fill sizes="300px" className="object-contain" style={{ scale: item.zoom }} />
                         </div>

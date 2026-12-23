@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { MotionValue, motion, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { ease, seg } from '@/lib/film/math';
 import { useStageProgress } from '@/lib/motion/hooks';
+import { useSite } from '@/lib/context/CatalogContext';
 import { RafzoWordmark } from '@/components/motion/RafzoWordmark';
 import './footer.css';
 
@@ -50,6 +51,43 @@ const SOCIALS = [
   ['LinkedIn', 'https://linkedin.com', '/assets/figma/imgFrame17.svg'],
 ];
 
+function Newsletter() {
+  const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [error, setError] = useState('');
+  const send = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (state === 'sending') return;
+    setState('sending');
+    setError('');
+    try {
+      const email = new FormData(e.currentTarget).get('email');
+      const response = await fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      if (response.ok) {
+        setState('done');
+        return;
+      }
+      setError((await response.json()).error);
+    } catch {
+      setError('That did not work. Check your connection and try again.');
+    }
+    setState('idle');
+  };
+  return (
+    <div className="site-footer-news">
+      <h3>New products and deals by email</h3>
+      {state === 'done' ? (
+        <p role="status">Thank you, you are on the list.</p>
+      ) : (
+        <form onSubmit={send}>
+          <input type="email" name="email" required maxLength={254} autoComplete="email" placeholder="Your email" aria-label="Your email" />
+          <button type="submit">{state === 'sending' ? 'Sending...' : 'Sign Up'}</button>
+        </form>
+      )}
+      <p role="alert">{error}</p>
+    </div>
+  );
+}
+
 /** Tiles swing up from below, one after another. */
 function Tile({ index, progress, className = '', children }: { index: number; progress: MotionValue<number>; className?: string; children: React.ReactNode }) {
   const left = useTransform(progress, (p) => 1 - seg(p, index * 0.12, 0.64 + index * 0.12, ease.out));
@@ -69,6 +107,7 @@ export const Footer: React.FC = () => {
   const uncovered = useStageProgress(ref, ['start end', 'end end']);
   const tiles = useStageProgress(tilesRef, ['start end', 'start 0.35']);
   const letters = useStageProgress(wordmarkRef, ['start end', 'end end']);
+  const { hasBlog } = useSite();
   const y = useTransform(uncovered, (p) => `${(p - 1) * 26}svh`);
 
   return (
@@ -109,7 +148,7 @@ export const Footer: React.FC = () => {
               <Tile key={column.title} index={i + 1} progress={tiles} className={i === 2 ? 'col-span-2 lg:col-span-1' : ''}>
                 <h3 className="mb-3 text-[22px] font-semibold tracking-[-0.02em]">{column.title}</h3>
                 <ul>
-                  {column.links.map(([label, href]) => (
+                  {[...column.links, ...(i === 0 && hasBlog ? [['Blog', '/blog']] : [])].map(([label, href]) => (
                     <li key={label}>
                       <Link href={href} className="site-footer-link">
                         {label}
@@ -121,6 +160,8 @@ export const Footer: React.FC = () => {
               </Tile>
             ))}
           </div>
+
+          <Newsletter />
 
           <div className="flex flex-wrap justify-between gap-x-6 gap-y-2 mt-6 px-2 text-base text-white">
             <p>© 2026 RAFZO. All Rights Reserved</p>

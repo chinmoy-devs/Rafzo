@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { motion, useTransform } from 'framer-motion';
 import { ArrowRight, Plus, Star } from 'lucide-react';
 import { useCart } from '@/lib/context/CartContext';
-import { CatalogProduct, getProduct, productPath, toCartProduct } from '@/lib/data/catalog';
+import { useCatalog } from '@/lib/context/CatalogContext';
+import { productPath, toCartProduct } from '@/lib/data/catalog';
 import { TextReveal } from '@/components/motion/TextReveal';
 import { ease, seg } from '@/lib/film/math';
 import { useStageProgress } from '@/lib/motion/hooks';
@@ -19,11 +20,11 @@ const PROMO: Palette = {
   dark: ['#0258b8', '#ffffff', '#ffe14d'],
 };
 
-const BEST_SELLERS: (CatalogProduct & { over?: number })[] = [
-  getProduct('airbeat-pro-2'),
+const BEST_SELLERS: { slug: string; over?: number }[] = [
+  { slug: 'airbeat-pro-2' },
   // The arm is cut off at the edge of the photo, so it has to stay inside the panel
-  { ...getProduct('boombox-mini'), over: -4 },
-  getProduct('pulsefit-s2'),
+  { slug: 'boombox-mini', over: -4 },
+  { slug: 'pulsefit-s2' },
 ];
 
 /** Panel that grows from the floor, with a product that overshoots its top. */
@@ -48,6 +49,8 @@ function Panel({ index, colours, image, over = 19, href, children }: { index: nu
 
 export const BestSellingBentoSection: React.FC = () => {
   const { addToCart } = useCart();
+  const { get } = useCatalog();
+  const sellers = BEST_SELLERS.map(({ slug, over }) => ({ ...get(slug), over }));
 
   return (
     <div className="w-full bg-white dark:bg-[#020d18] text-slate-900 dark:text-white">
@@ -88,7 +91,7 @@ export const BestSellingBentoSection: React.FC = () => {
             <p className="mt-1 text-xl font-medium text-[#0258b8] dark:text-[#4ba3ff]">Up to 40% OFF</p>
           </Link>
 
-          {BEST_SELLERS.map((item, i) => (
+          {sellers.map((item, i) => (
             <article key={item.slug} className="seller">
               <Panel index={i + 1} colours={item} image={item.image} over={item.over} href={productPath(item.slug)}>
                 <button
@@ -108,7 +111,7 @@ export const BestSellingBentoSection: React.FC = () => {
                   </Link>
                 </h3>
                 <p className="flex items-baseline gap-2 tabular-nums">
-                  <s className="text-base text-slate-500 dark:text-slate-400">${item.oldPrice}</s>
+                  {item.oldPrice && <s className="text-base text-slate-500 dark:text-slate-400">${item.oldPrice}</s>}
                   <span className="text-xl font-medium text-[#0258b8] dark:text-[#4ba3ff]">${item.price}</span>
                 </p>
               </div>

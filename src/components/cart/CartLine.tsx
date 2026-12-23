@@ -6,8 +6,9 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { useCart } from '@/lib/context/CartContext';
-import { findProduct, productPath } from '@/lib/data/catalog';
-import { CartItem } from '@/lib/types';
+import { useCatalog } from '@/lib/context/CatalogContext';
+import { productPath } from '@/lib/data/catalog';
+import { CartItem, Product } from '@/lib/types';
 import { EASE_OUT, usePrefersReducedMotion } from '@/lib/motion/hooks';
 import { Digit } from '@/components/motion/Countdown';
 import { Palette, paletteVars } from '@/components/home/palette';
@@ -28,15 +29,16 @@ export const lineKey = (item: CartItem) => `${item.product._id}|${item.selectedC
 const paletteOf = (item: CartItem) => PALETTES[[...lineKey(item)].reduce((sum, c) => sum + c.charCodeAt(0), 0) % PALETTES.length];
 
 /** Photos fill their frame; cutouts stand free on the colour. */
-export const isPhoto = (src: string) => /imgRectangle|^https?:/.test(src);
+export const isPhoto = ({ photo, thumbnail }: Product) => photo ?? /imgRectangle|^https?:/.test(thumbnail);
 
 export function CartLine({ item, compact = false }: { item: CartItem; compact?: boolean }) {
   const { updateQuantity, removeFromCart, setIsCartOpen } = useCart();
   const reduced = usePrefersReducedMotion();
+  const { products } = useCatalog();
   const { product, quantity, selectedColor } = item;
-  const photo = isPhoto(product.thumbnail);
-  // Carts saved before the products had pages can hold names without one
-  const href = findProduct(product.slug) && productPath(product.slug);
+  const photo = isPhoto(product);
+  // A product that has left the shop has no page
+  const href = products.some(({ slug }) => slug === product.slug) ? productPath(product.slug) : '';
 
   return (
     <motion.li

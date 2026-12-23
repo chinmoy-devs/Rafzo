@@ -1,14 +1,13 @@
 'use client';
 
-import React, { useRef, useState, useSyncExternalStore, useTransition } from 'react';
+import React, { useRef, useState } from 'react';
 import Form from 'next/form';
-import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { LogOut, Moon, RotateCw, Search, Sun } from 'lucide-react';
-import { logOut, setRead } from '@/app/admin/actions';
-import { toggleTheme } from '@/lib/motion/theme';
+import { useSearchParams } from 'next/navigation';
+import { Search } from 'lucide-react';
+import { setRead } from '@/app/admin/actions';
 import type { StoredMessage } from '@/lib/messages';
+import { When } from './kit';
 import { OpenLetter } from './OpenLetter';
 
 interface Filter {
@@ -30,13 +29,11 @@ function address({ onlyNew, search, page }: Filter) {
   if (onlyNew) params.set('show', 'new');
   if (search) params.set('q', search);
   if (page > 1) params.set('page', String(page));
-  return params.size ? `/admin?${params}` : '/admin';
+  return params.size ? `/admin/messages?${params}` : '/admin/messages';
 }
 
 export function Inbox({ messages, more, all, unread, filter }: InboxProps) {
-  const router = useRouter();
   const params = useSearchParams();
-  const [refreshing, startRefresh] = useTransition();
   // Read and unread as changed here, on top of what the server sent
   const [changed, setChanged] = useState<Record<string, boolean>>({});
   const [failed, setFailed] = useState(false);
@@ -44,7 +41,9 @@ export function Inbox({ messages, more, all, unread, filter }: InboxProps) {
 
   const isRead = (message: StoredMessage) => changed[message.id] ?? message.read;
   const waiting = messages.reduce((sum, m) => sum + Number(m.read) - Number(isRead(m)), unread);
-  const open = messages.find((message) => message.id === params.get('open'));
+  // A message that was just read leaves the list of new ones, but stays open
+  const [opened, setOpened] = useState<StoredMessage>();
+  const open = [...messages, ...(opened ? [opened] : [])].find((message) => message.id === params.get('open'));
 
   const mark = async (id: string, read: boolean) => {
     setChanged((now) => ({ ...now, [id]: read }));
@@ -58,53 +57,25 @@ export function Inbox({ messages, more, all, unread, filter }: InboxProps) {
     const next = new URLSearchParams(params.toString());
     if (id) next.set('open', id);
     else next.delete('open');
-    window.history.pushState(null, '', next.size ? `/admin?${next}` : '/admin');
+    window.history.pushState(null, '', next.size ? `/admin/messages?${next}` : '/admin/messages');
   };
 
   const close = () => {
     const id = open?.id;
+    setOpened(undefined);
     show();
     // Back to the row it came from, for the keyboard
     requestAnimationFrame(() => rows.current?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus());
   };
 
   return (
-    <div className={`admin-desk ${open ? 'admin-reading' : ''}`}>
-      <header className="admin-bar">
-        <Link href="/" className="admin-logo">
-          <Image src="/assets/rafzo-logo.webp" alt="Rafzo, back to the shop" fill sizes="140px" priority className="object-contain" />
-        </Link>
-        <div className="flex items-center gap-1">
-          <button type="button" className="admin-icon" aria-label="Check for new messages" onClick={() => startRefresh(() => router.refresh())}>
-            <RotateCw size={21} className={refreshing ? 'animate-spin' : ''} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="admin-icon"
-            aria-label="Switch between light and dark"
-            onClick={(e) => {
-              const box = e.currentTarget.getBoundingClientRect();
-              toggleTheme(box.left + box.width / 2, box.top + box.height / 2);
-            }}
-          >
-            <Sun size={21} className="admin-sun" aria-hidden="true" />
-            <Moon size={21} className="admin-moon" aria-hidden="true" />
-          </button>
-          <form action={logOut}>
-            <button type="submit" className="admin-out">
-              <LogOut size={19} aria-hidden="true" />
-              Log out
-            </button>
-          </form>
-        </div>
-      </header>
-
+    <div className={`admin admin-desk ${open ? 'admin-reading' : ''}`}>
       <section className="admin-list" aria-labelledby="admin-title">
         <div className="admin-tools">
-          <h1 id="admin-title" className="mail-title text-[42px]">
+          <h1 id="admin-title" className="desk-title">
             Messages
           </h1>
-          <Form key={filter.search} action="/admin" className="admin-search" role="search">
+          <Form key={filter.search} action="/admin/messages" className="admin-search" role="search">
             {filter.onlyNew && <input type="hidden" name="show" value="new" />}
             <Search size={20} aria-hidden="true" />
             <input type="search" name="q" aria-label="Search messages" placeholder="Name, email or words" defaultValue={filter.search} maxLength={200} />
@@ -137,9 +108,10 @@ export function Inbox({ messages, more, all, unread, filter }: InboxProps) {
                     type="button"
                     data-id={message.id}
                     className={`admin-row ${read ? '' : 'admin-row-new'}`}
-                    aria-current={message === open || undefined}
+                    aria-current={message.id === open?.id || undefined}
                     onClick={() => {
-                      if (message !== open) show(message.id);
+                      setOpened(message);
+                      if (message.id !== open?.id) show(message.id);
                       if (!read) mark(message.id, true);
                     }}
                   >
@@ -147,7 +119,7 @@ export function Inbox({ messages, more, all, unread, filter }: InboxProps) {
                       {!read && <span className="sr-only">New: </span>}
                       {message.firstName} {message.lastName}
                     </span>
-                    <SentAt value={message.sentAt} options={{ day: 'numeric', month: 'short' }} />
+                    <When value={message.sentAt} options={{ day: 'numeric', month: 'short' }} />
                     <span className="admin-row-subject">{message.subject}</span>
                     <span className="admin-row-text">{message.message}</span>
                   </button>
@@ -173,12 +145,4 @@ export function Inbox({ messages, more, all, unread, filter }: InboxProps) {
       )}
     </div>
   );
-}
-
-const never = () => () => {};
-
-/** The server does not know the visitor's time zone, so the final text appears once the page runs. */
-export function SentAt({ value, options }: { value: string; options: Intl.DateTimeFormatOptions }) {
-  const zone = useSyncExternalStore(never, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => 'UTC');
-  return <time dateTime={value}>{new Intl.DateTimeFormat('en-GB', { ...options, timeZone: zone }).format(new Date(value))}</time>;
 }

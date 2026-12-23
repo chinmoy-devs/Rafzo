@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Reply } from 'lucide-react';
 import { deleteMessage } from '@/app/admin/actions';
 import type { StoredMessage } from '@/lib/messages';
-import { SentAt } from './Inbox';
+import { When } from './kit';
 
 interface OpenLetterProps {
   message: StoredMessage;
@@ -62,7 +62,7 @@ export function OpenLetter({ message, onBack, onUnread, onDeleted }: OpenLetterP
         <div>
           <dt>Sent</dt>
           <dd>
-            <SentAt value={message.sentAt} options={{ dateStyle: 'medium', timeStyle: 'short' }} />
+            <When value={message.sentAt} options={{ dateStyle: 'medium', timeStyle: 'short' }} />
           </dd>
         </div>
       </dl>

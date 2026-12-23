@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { MotionValue, animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { ArrowRight, Plus } from 'lucide-react';
 import { useCart } from '@/lib/context/CartContext';
-import { getProduct, productPath, toCartProduct } from '@/lib/data/catalog';
+import { useCatalog } from '@/lib/context/CatalogContext';
+import { productPath, toCartProduct } from '@/lib/data/catalog';
 import { clamp, ease, lerp, seg } from '@/lib/film/math';
 import { EASE_OUT, useMediaQuery, usePrefersReducedMotion, useStageProgress } from '@/lib/motion/hooks';
 import { jumpTo, scrollToStage } from '@/lib/motion/smoothScroll';
@@ -14,16 +15,16 @@ import { TextReveal } from '@/components/motion/TextReveal';
 import { Palette, paletteVars, vars } from './palette';
 import './featured/featured.css';
 
-const FEATURED_ITEMS = ['smartphones', 'laptops', 'headphones', 'smartwatches', 'speakers', 'cameras', 'printers', 'gaming'].map(getProduct);
+const FEATURED = ['smartphones', 'laptops', 'headphones', 'smartwatches', 'speakers', 'cameras', 'printers', 'gaming'];
 const ALL: Palette = { light: ['#0582ff', '#ffffff', '#ffffff'], dark: ['#0258b8', '#ffffff', '#ffffff'] };
 
 /** Filter label -> product. The first one shows everything. */
 const FILTERS: Record<string, string | null> = {
   'All Product': null,
-  Headphones: 'Headphones',
-  Laptop: 'Laptops',
-  Speaker: 'Speakers',
-  Gaming: 'Gaming',
+  Headphones: 'headphones',
+  Laptop: 'laptops',
+  Speaker: 'speakers',
+  Gaming: 'gaming',
 };
 
 /** Scroll distance from one card to the next, in svh. */
@@ -44,11 +45,12 @@ function Spoke({ slot, position, colours, onPick, children }: { slot: number; po
 
 export const FeaturedProductsSection: React.FC = () => {
   const { addToCart } = useCart();
+  const { get } = useCatalog();
   const ref = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
   const [filter, setFilter] = useState('All Product');
 
-  const items = FEATURED_ITEMS.filter((item) => !FILTERS[filter] || item.name === FILTERS[filter]);
+  const items = useMemo(() => FEATURED.filter((slug) => !FILTERS[filter] || slug === FILTERS[filter]).map(get), [filter, get]);
   // The last card leads to the shop
   const last = items.length;
   // Wide screens show several cards, so the wheel starts and stops with a card on both sides

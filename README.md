@@ -51,7 +51,7 @@ Put a PostgreSQL connection string in `.env.local` as `DATABASE_URL`. `npm run d
 
 - `npm run db`: start the local database (in `.postgres`, not in git) and create missing tables
 - `npm run messages`: show the latest messages from the contact form
-- `npm run admin-password`: set the password of `/admin`, where the messages can be read. `npm run admin-password:online` does the same for the live site
+- `npm run admin-password`: set the owner's password of `/admin` (log in as `admin`). The admin runs the shop: orders, products, coupons, customers, blog, banners, reviews, FAQs, media, messages and team members. `npm run admin-password:online` does the same for the live site
 
 ### 3. Run the Development Server
 ```bash

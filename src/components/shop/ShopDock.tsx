@@ -2,7 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
-import { CATEGORIES, COLOURS, Filters, NO_FILTERS, SIZES, SORTS, Sort, toggle } from './filters';
+import { useCatalog } from '@/lib/context/CatalogContext';
+import { Filters, NO_FILTERS, SIZES, SORTS, Sort, categoriesOf, coloursOf, toggle } from './filters';
 
 interface ShopDockProps {
   filters: Filters;
@@ -27,6 +28,7 @@ function Option({ on, onPick, count, children }: { on: boolean; onPick: () => vo
 
 /** Search, filters and sorting in a bar that stays at hand while the products scroll by. */
 export function ShopDock({ filters, onFilters, query, onQuery, sort, onSort, count, shown }: ShopDockProps) {
+  const { products } = useCatalog();
   const [open, setOpen] = useState(false);
   const dock = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -57,7 +59,7 @@ export function ShopDock({ filters, onFilters, query, onQuery, sort, onSort, cou
         <div className="shop-groups">
           <fieldset>
             <legend>Category</legend>
-            {CATEGORIES.map((name) => (
+            {categoriesOf(products).map((name) => (
               <Option key={name} on={filters.categories.includes(name)} count={count({ categories: [name] })} onPick={() => set({ categories: toggle(filters.categories, name) })}>
                 {name}
               </Option>
@@ -74,7 +76,7 @@ export function ShopDock({ filters, onFilters, query, onQuery, sort, onSort, cou
           </fieldset>
           <fieldset>
             <legend>Colour</legend>
-            {COLOURS.map(({ name, hex }) => (
+            {coloursOf(products).map(({ name, hex }) => (
               <Option key={name} on={filters.colour === name} count={count({ colour: name })} onPick={() => set({ colour: filters.colour === name ? '' : name })}>
                 <i style={{ background: hex }} aria-hidden="true" />
                 {name}

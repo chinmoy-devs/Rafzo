@@ -4,15 +4,18 @@ import { refresh } from 'next/cache';
 import { endSession, isAdmin, startSession } from '@/lib/admin';
 import { query } from '@/lib/db';
 
+const WRONG = 'Name and password do not fit together.';
+
 export async function logIn(_: string, form: FormData) {
+  const login = form.get('login');
   const password = form.get('password');
   // The limit keeps huge texts away from the slow password check
-  if (typeof password !== 'string' || !password || password.length > 200) return 'This password is not right.';
+  if (typeof login !== 'string' || typeof password !== 'string' || !password || password.length > 200 || login.length > 254) return WRONG;
   try {
-    const result = await startSession(password);
+    const result = await startSession(login.trim().toLowerCase(), password);
     if (result === 'blocked') return 'Too many tries. Wait 10 minutes, then try again.';
-    // A new cookie makes Next.js render the page again, now with the messages
-    return result === 'ok' ? '' : 'This password is not right.';
+    // A new cookie makes Next.js render the page again, now with the desk
+    return result === 'ok' ? '' : WRONG;
   } catch (error) {
     console.error('Admin login failed:', error);
     return 'The database did not answer. Try again in a moment.';
@@ -37,7 +40,10 @@ async function change(id: string, sql: string) {
 }
 
 export async function setRead(id: string, read: boolean) {
-  return change(id, `update contact_messages set read_at = ${read ? 'now()' : 'null'} where id = $1`);
+  const done = await change(id, `update contact_messages set read_at = ${read === true ? 'now()' : 'null'} where id = $1`);
+  // The number in the menu changes along
+  if (done) refresh();
+  return done;
 }
 
 export async function deleteMessage(id: string) {

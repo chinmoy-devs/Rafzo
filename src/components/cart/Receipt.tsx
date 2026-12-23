@@ -44,6 +44,7 @@ export function CouponBox() {
   const { coupon, applyCoupon, removeCoupon } = useCart();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
+  const [checking, setChecking] = useState(false);
 
   if (coupon) {
     return (
@@ -58,11 +59,13 @@ export function CouponBox() {
     );
   }
 
-  const apply = () => {
-    if (applyCoupon(code)) {
-      setCode('');
-      setError('');
-    } else setError(code.trim() ? 'This coupon code does not exist' : 'Enter a coupon code');
+  const apply = async () => {
+    if (checking) return;
+    setChecking(true);
+    const problem = await applyCoupon(code);
+    setChecking(false);
+    setError(problem);
+    if (!problem) setCode('');
   };
 
   // Not a <form>: in the checkout this box sits inside the order form
@@ -87,7 +90,7 @@ export function CouponBox() {
           aria-describedby="coupon-error"
           autoComplete="off"
         />
-        <button type="button" onClick={apply} aria-label="Apply coupon" className="grid place-items-center w-[42px] h-[42px] rounded-full bg-[#201a00] !text-white cursor-pointer">
+        <button type="button" onClick={apply} aria-label="Apply coupon" disabled={checking} className="disabled:opacity-60 grid place-items-center w-[42px] h-[42px] rounded-full bg-[#201a00] !text-white cursor-pointer">
           <ArrowRight size={20} aria-hidden="true" />
         </button>
       </div>

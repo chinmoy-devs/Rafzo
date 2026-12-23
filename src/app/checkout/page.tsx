@@ -53,7 +53,7 @@ function check(form: typeof EMPTY, payment: PaymentMethod) {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, coupon, isCartReady, lastOrder, placeOrder } = useCart();
+  const { cart, couponPercent, isCartReady, lastOrder, placeOrder } = useCart();
   const formRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
@@ -61,6 +61,8 @@ export default function CheckoutPage() {
   const [payment, setPayment] = useState<PaymentMethod>('card');
   const [cardBack, setCardBack] = useState(false);
   const [placed, setPlaced] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState('');
 
   // Next keeps this page alive in the background after leaving it, so reset it for
   // the next order and do not hold on to the card details
@@ -75,11 +77,11 @@ export default function CheckoutPage() {
 
   // The cart is empty once the order is placed, so until the next page opens the order itself is shown
   const items = placed && lastOrder ? lastOrder.items : cart;
-  const totals = placed && lastOrder ? lastOrder.totals : priceCart(cart, coupon, shipping);
+  const totals = placed && lastOrder ? lastOrder.totals : priceCart(cart, couponPercent, shipping);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (placed) return;
+    if (placed || sending) return;
     const found = check(form, payment);
     setErrors(found);
     const first = (Object.keys(EMPTY) as FieldName[]).find((name) => found[name]);
@@ -89,15 +91,25 @@ export default function CheckoutPage() {
       input?.scrollIntoView({ block: 'center' });
       return;
     }
-    setPlaced(true);
-    placeOrder({
+    setProblem('');
+    setSending(true);
+    // The card details stay in this browser: there is no payment service yet that could take them
+    const refused = await placeOrder({
       name: form.fullName.trim(),
       email: form.email.trim(),
       phone: form.phone.trim(),
-      address: `${form.streetAddress.trim()}, ${form.city.trim()} ${form.postalCode.trim()}`,
+      street: form.streetAddress.trim(),
+      city: form.city.trim(),
+      postalCode: form.postalCode.trim(),
       shipping,
       payment,
     });
+    setSending(false);
+    if (refused) {
+      setProblem(refused);
+      return;
+    }
+    setPlaced(true);
     router.push('/payment-confirmation');
   };
 
@@ -226,7 +238,7 @@ export default function CheckoutPage() {
                   {items.map((item) => (
                     <li key={lineKey(item)} className="flex items-center gap-3">
                       <span className="relative shrink-0 w-[60px] h-[60px] rounded-[14px] bg-white overflow-hidden">
-                        <Image src={item.product.thumbnail} alt="" fill sizes="60px" className={isPhoto(item.product.thumbnail) ? 'object-cover' : 'object-contain p-1'} />
+                        <Image src={item.product.thumbnail} alt="" fill sizes="60px" className={isPhoto(item.product) ? 'object-cover' : 'object-contain p-1'} />
                       </span>
                       <span className="flex-1 min-w-0 leading-snug">
                         <span className="block text-[17px] font-semibold truncate">{item.product.name}</span>
@@ -242,9 +254,12 @@ export default function CheckoutPage() {
                 <CouponBox />
                 <div className="receipt-rule my-5" />
                 <ReceiptTotals totals={totals} />
-                <button type="submit" disabled={placed} className="buy-button receipt-button mt-5">
+                <p role="alert" className="mt-4 text-[17px] font-medium text-[#8f1d0c] empty:hidden">
+                  {problem}
+                </p>
+                <button type="submit" disabled={placed || sending} className="buy-button receipt-button mt-5">
                   <Lock size={18} aria-hidden="true" />
-                  {placed ? 'Placing Order...' : 'Place Order'}
+                  {placed || sending ? 'Placing Order...' : 'Place Order'}
                 </button>
               </section>
             </form>

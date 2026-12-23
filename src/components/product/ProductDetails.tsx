@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { RotateCcw, ShieldCheck, Star, Truck } from 'lucide-react';
 import { Reveal } from '@/components/motion/Reveal';
 import { TextReveal } from '@/components/motion/TextReveal';
@@ -20,6 +21,21 @@ function Stars({ rating }: { rating: number }) {
         <Star key={n} size={20} strokeWidth={0} className={n <= Math.round(rating) ? 'fill-[#ffb400]' : 'fill-slate-300 dark:fill-slate-600'} aria-hidden="true" />
       ))}
     </span>
+  );
+}
+
+const YOUTUBE = /^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/;
+
+function Film({ address, name }: { address: string; name: string }) {
+  const id = YOUTUBE.exec(address)?.[1];
+  return (
+    <div className="product-gallery-film">
+      {id ? (
+        <iframe src={`https://www.youtube-nocookie.com/embed/${id}`} title={`Video of ${name}`} loading="lazy" allow="fullscreen; picture-in-picture" />
+      ) : (
+        <video src={address} controls playsInline preload="metadata" aria-label={`Video of ${name}`} />
+      )}
+    </div>
   );
 }
 
@@ -60,7 +76,7 @@ export function ProductDetails({ product }: { product: CatalogProduct }) {
               ))}
             </ul>
           )}
-          <TextReveal text="Specifications" className="product-heading" />
+          {product.specs.length > 0 && <TextReveal text="Specifications" className="product-heading" />}
           <dl className="mt-8 lg:mt-10">
             {product.specs.map(([label, value]) => (
               <div key={label} className="product-spec">
@@ -72,12 +88,23 @@ export function ProductDetails({ product }: { product: CatalogProduct }) {
         </div>
       </div>
 
+      {(product.gallery || product.video) && (
+        <div className="product-gallery">
+          {product.video && <Film address={product.video} name={product.name} />}
+          {product.gallery?.map(({ src, alt }, i) => (
+            <Reveal key={`${src} ${i}`} className="product-gallery-picture">
+              <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 800px, 100vw" className="object-contain" />
+            </Reveal>
+          ))}
+        </div>
+      )}
+
       {product.reviews && (
         <div className="mt-24 lg:mt-36">
           <TextReveal text="Reviews" className="product-heading" />
           <ul className="mt-8 lg:mt-12 grid lg:grid-cols-3 gap-10 lg:gap-14">
-            {product.reviews.map(({ author, rating, comment }) => (
-              <li key={author}>
+            {product.reviews.map(({ author, rating, comment }, i) => (
+              <li key={i}>
                 <Stars rating={rating} />
                 <p className="mt-4 text-xl leading-relaxed">{comment}</p>
                 <p className="mt-4 text-lg font-semibold">{author}</p>

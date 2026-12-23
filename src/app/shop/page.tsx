@@ -14,6 +14,7 @@ import { ShopCard } from '@/components/shop/ShopCard';
 import { ShopDock } from '@/components/shop/ShopDock';
 import { Filters, NO_FILTERS, Sort, findProducts, toggle } from '@/components/shop/filters';
 import { spansFor } from '@/components/shop/spans';
+import { useCatalog } from '@/lib/context/CatalogContext';
 import { clamp } from '@/lib/film/math';
 import { usePrefersReducedMotion } from '@/lib/motion/hooks';
 import { smoothScrollTo } from '@/lib/motion/smoothScroll';
@@ -69,9 +70,10 @@ export default function ShopPage() {
   const grid = useRef<HTMLUListElement>(null);
   useTurningPictures(grid);
 
-  const products = findProducts(filters, query, sort);
+  const catalog = useCatalog().products;
+  const products = findProducts(catalog, filters, query, sort);
   const spans = spansFor(products.length);
-  const count = (option: Partial<Filters>) => findProducts({ ...filters, ...option }, query, sort).length;
+  const count = (option: Partial<Filters>) => findProducts(catalog, { ...filters, ...option }, query, sort).length;
 
   /** A new choice starts at the first product again, also when it is made far down the list. */
   const backToTop = useCallback(() => {

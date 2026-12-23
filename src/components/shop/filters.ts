@@ -1,4 +1,4 @@
-import { CATALOG, CatalogProduct } from '@/lib/data/catalog';
+import type { CatalogProduct } from '@/lib/data/catalog';
 
 export interface Filters {
   /** 'in' and / or 'out'. Nothing ticked means no limit, here and in every other group. */
@@ -9,14 +9,19 @@ export interface Filters {
 }
 export const NO_FILTERS: Filters = { stock: [], categories: [], colour: '', size: '' };
 
-/** Category names come from the products, so a new product brings its own filter. */
-export const CATEGORIES = [...new Set(CATALOG.map((p) => p.category))];
-export const COLOURS = [
+/** Categories come from the products, so a new product brings its own filter. */
+export const categoriesOf = (products: CatalogProduct[]) => [...new Set(products.map((p) => p.category))];
+
+const COLOURS = [
   { name: 'White', hex: '#ffffff' },
   { name: 'Red', hex: '#ef4444' },
   { name: 'Green', hex: '#22c55e' },
   { name: 'Blue', hex: '#0582ff' },
 ];
+/** The usual colours, then every other one that a product comes in. */
+export const coloursOf = (products: CatalogProduct[]) => [
+  ...new Map([...COLOURS, ...products.flatMap((p) => p.colors)].reverse().map((colour) => [colour.name, colour])).values(),
+].reverse();
 export const SIZES = ['Large', 'Medium', 'Small'];
 export const SORTS = { featured: 'Featured', newest: 'Newest', 'price-low': 'Price: Low to High', 'price-high': 'Price: High to Low' };
 export type Sort = keyof typeof SORTS;
@@ -39,7 +44,7 @@ const ORDER: Record<Sort, (a: CatalogProduct, b: CatalogProduct) => number> = {
   'price-high': (a, b) => b.price - a.price,
 };
 
-export const findProducts = (filters: Filters, query: string, sort: Sort) =>
-  CATALOG.filter((p) => matches(p, filters, query)).sort(ORDER[sort]);
+export const findProducts = (products: CatalogProduct[], filters: Filters, query: string, sort: Sort) =>
+  products.filter((p) => matches(p, filters, query)).sort(ORDER[sort]);
 
 export const toggle = (list: string[], value: string) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);

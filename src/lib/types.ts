@@ -21,6 +21,8 @@ export interface Product {
   badge?: string;
   images: string[];
   thumbnail: string;
+  /** Fills its frame, unlike a cutout. */
+  photo?: boolean;
   description: string;
   highlights: string[];
   specs: ProductSpec;

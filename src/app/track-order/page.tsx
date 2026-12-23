@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Check, Download, Search } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
@@ -26,13 +26,17 @@ function OrderView({ order }: { order: Order }) {
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 px-6 pt-7 md:px-10 md:pt-10">
           <div>
             <p className="text-lg font-medium">{order === SAMPLE_ORDER ? 'Sample order' : `Order ${order.id}`}</p>
-            <h2 className="mt-1 text-[clamp(38px,5vw,72px)] font-semibold tracking-[-0.05em] leading-none">{ORDER_STEPS[step - 1]}</h2>
+            <h2 className="mt-1 text-[clamp(38px,5vw,72px)] font-semibold tracking-[-0.05em] leading-none">{order.cancelledAt ? 'Cancelled' : ORDER_STEPS[step - 1]}</h2>
           </div>
-          <p className="text-lg md:text-xl font-medium">{delivered ? `Delivered on ${formatDay(order.steps[step - 1])}` : `Arrives by ${due}`}</p>
+          <p className="text-lg md:text-xl font-medium">{order.cancelledAt
+              ? `Cancelled on ${formatDay(order.cancelledAt)}`
+              : delivered
+                ? `Delivered on ${formatDay(order.steps[step - 1])}`
+                : `Arrives by ${due}`}</p>
         </div>
-        <div className="md:mt-3">
+        {!order.cancelledAt && <div className="md:mt-3">
           <Journey key={order.id} step={step} layout={wide ? 'wide' : 'tall'} />
-        </div>
+        </div>}
         <ol className="grid gap-4 px-6 pb-8 md:grid-cols-4 md:gap-0 md:px-0 md:pb-10 md:text-center">
           {ORDER_STEPS.map((title, i) => {
             const date = order.steps[i];
@@ -49,7 +53,7 @@ function OrderView({ order }: { order: Order }) {
                   <span className="block text-base">
                     {date
                       ? new Date(date).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-                      : i === ORDER_STEPS.length - 1
+                      : i === ORDER_STEPS.length - 1 && !order.cancelledAt
                         ? `Estimated ${due}`
                         : 'Not yet'}
                   </span>
@@ -67,7 +71,7 @@ function OrderView({ order }: { order: Order }) {
             {order.items.map((item) => (
               <li key={lineKey(item)} className="flex items-center gap-3 sm:gap-4 p-3 pr-4 sm:pr-5 rounded-[20px] bg-[var(--field)]">
                 <span className="relative shrink-0 w-[64px] h-[64px] sm:w-[88px] sm:h-[88px] rounded-[14px] bg-white overflow-hidden">
-                  <Image src={item.product.thumbnail} alt="" fill sizes="88px" className={isPhoto(item.product.thumbnail) ? 'object-cover' : 'object-contain p-1.5'} />
+                  <Image src={item.product.thumbnail} alt="" fill sizes="88px" className={isPhoto(item.product) ? 'object-cover' : 'object-contain p-1.5'} />
                 </span>
                 <span className="flex-1 min-w-0 leading-snug sm:flex sm:items-center sm:justify-between sm:gap-4">
                   <span className="block min-w-0">
@@ -134,23 +138,63 @@ function OrderView({ order }: { order: Order }) {
   );
 }
 
+/** What the shop knows about an order now: 'none' when there is no such order, nothing when it did not answer. */
+async function askShop(number: string, contact: string): Promise<Order | 'none' | undefined> {
+  try {
+    const response = await fetch('/api/orders/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ number, contact }),
+    });
+    if (response.status === 404) return 'none';
+    return response.ok ? await response.json() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export default function OrderTrackingPage() {
-  const { orders, isCartReady } = useCart();
+  const { orders, updateOrder, isCartReady } = useCart();
+  const [searching, setSearching] = useState(false);
+  const asked = useRef(new Set<string>());
   const [picked, setPicked] = useState<Order | null>(null);
   const [number, setNumber] = useState('');
   const [contact, setContact] = useState('');
   const [error, setError] = useState('');
-  const order = picked ?? orders[0] ?? null;
+  // An order of this browser is shown as it was saved last, so it changes along when the shop answers
+  const chosen = picked ?? orders[0] ?? null;
+  const order = orders.find(({ id }) => id === chosen?.id) ?? chosen;
 
-  const track = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!order || order === SAMPLE_ORDER || asked.current.has(order.id)) return;
+    asked.current.add(order.id);
+    askShop(order.id, order.email).then((now) => {
+      if (now && now !== 'none') updateOrder(now);
+    });
+  }, [order, updateOrder]);
+  // Asks again on the next visit: Next keeps the page alive in the background
+  useEffect(() => {
+    const known = asked.current;
+    return () => known.clear();
+  }, []);
+
+  const track = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!number.trim() || !contact.trim()) {
       setError('Enter the order number and your email or phone');
       return;
     }
-    const found = findOrder(orders, number, contact);
-    setError(found ? '' : 'No order matches these on this device. Check both, or open this page where you placed the order.');
-    if (found) setPicked(found);
+    setSearching(true);
+    const answer = await askShop(number, contact);
+    setSearching(false);
+    // Orders from before the shop kept them are only known to this browser
+    const found = answer && answer !== 'none' ? answer : findOrder(orders, number, contact);
+    if (found) {
+      asked.current.add(found.id);
+      updateOrder(found);
+      setPicked(found);
+    }
+    setError(found ? '' : answer ? 'No order matches these. Check the number and the email or phone you ordered with.' : 'The shop did not answer. Try again in a moment.');
   };
 
   return (
@@ -174,7 +218,7 @@ export default function OrderTrackingPage() {
                 </label>
                 <input id="order-contact" value={contact} onChange={(e) => setContact(e.target.value)} autoComplete="email" aria-describedby="track-error" />
               </div>
-              <button type="submit" className="buy-button">
+              <button type="submit" disabled={searching} className="buy-button">
                 <Search size={20} aria-hidden="true" />
                 Track Parcel
               </button>
@@ -191,7 +235,7 @@ export default function OrderTrackingPage() {
               <button
                 key={o.id}
                 type="button"
-                aria-pressed={o === order}
+                aria-pressed={o.id === order?.id}
                 onClick={() => setPicked(o)}
                 className="h-11 px-5 rounded-full text-base font-medium tabular-nums cursor-pointer bg-[var(--surface)] aria-pressed:bg-[var(--ink)] aria-pressed:text-[var(--field)]"
               >

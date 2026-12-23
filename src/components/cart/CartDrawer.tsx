@@ -12,7 +12,7 @@ import { ReceiptTotals } from './Receipt';
 import './cart.css';
 
 function Panel({ close }: { close: () => void }) {
-  const { cart, coupon } = useCart();
+  const { cart, couponPercent } = useCart();
   const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -60,7 +60,7 @@ function Panel({ close }: { close: () => void }) {
               </AnimatePresence>
             </ul>
             <div className="receipt !rounded-t-none">
-              <ReceiptTotals totals={priceCart(cart, coupon)} />
+              <ReceiptTotals totals={priceCart(cart, couponPercent)} />
               <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
                 <Link href="/cart" onClick={close} className="buy-button !bg-white !text-[#201a00]">
                   View Cart

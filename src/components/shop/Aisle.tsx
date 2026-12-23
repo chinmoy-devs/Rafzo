@@ -6,16 +6,21 @@ import { useMotionValueEvent } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { paletteVars, vars } from '@/components/home/palette';
 import { ProductPicture } from '@/components/product/ProductPicture';
-import { CATALOG, CatalogProduct, productPath } from '@/lib/data/catalog';
+import { useCatalog } from '@/lib/context/CatalogContext';
+import { CatalogProduct, productPath } from '@/lib/data/catalog';
 import { clamp, ease, lerp, seg } from '@/lib/film/math';
 import { usePrefersReducedMotion, useStageProgress } from '@/lib/motion/hooks';
 import { smoothScrollTo } from '@/lib/motion/smoothScroll';
 
 /** Both walls are two products high. The first ones hang next to the end wall. */
-const [first, second, third, ...others] = CATALOG.filter((_, i) => i % 2 === 0);
-// The end wall is yellow, so the yellow headphones hang one column further
-const LEFT = [first, third, second, ...others].slice(0, 8);
-const RIGHT = CATALOG.filter((_, i) => i % 2 === 1).slice(0, 8);
+function wallsOf(products: CatalogProduct[]) {
+  const [first, second, third, ...others] = products.filter((_, i) => i % 2 === 0);
+  return {
+    // The end wall is yellow, so the yellow headphones hang one column further
+    left: [first, third, second, ...others].filter(Boolean).slice(0, 8),
+    right: products.filter((_, i) => i % 2 === 1).slice(0, 8),
+  };
+}
 
 /** Distances are in hundredths of the stage height, like the --u of the stylesheet. */
 const CAMERA = 110;
@@ -47,6 +52,8 @@ function Wall({ side, products }: { side: 'left' | 'right'; products: CatalogPro
 
 /** A walk between two walls of products. At the end the walls swing open into one flat wall. */
 export function Aisle() {
+  const { products } = useCatalog();
+  const walls = wallsOf(products);
   const section = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const look = useRef({ x: 0, y: 0, toX: 0, toY: 0, frame: 0 });
@@ -131,7 +138,7 @@ export function Aisle() {
           <span className="aisle-floor" aria-hidden="true" />
           <div className="aisle-end">
             <p>
-              <b>{CATALOG.length}</b>
+              <b>{products.length}</b>
               products
             </p>
             <button type="button" onClick={() => smoothScrollTo('#products')} aria-label="Go to the product list">
@@ -140,8 +147,8 @@ export function Aisle() {
           </div>
           {/* The same products are in the list below, so screen readers skip the walls */}
           <div className="aisle-walls" aria-hidden="true">
-            <Wall side="left" products={LEFT} />
-            <Wall side="right" products={RIGHT} />
+            <Wall side="left" products={walls.left} />
+            <Wall side="right" products={walls.right} />
           </div>
         </div>
         {/* A layer of its own, because the walls would cut through the letters */}

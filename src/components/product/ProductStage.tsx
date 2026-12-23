@@ -97,7 +97,7 @@ export function ProductStage({ product }: { product: CatalogProduct }) {
         <h1 className="product-name">
           <span className="sr-only">{product.name}</span>
           {product.lines.map((line, l) => (
-            <span key={line} aria-hidden="true">
+            <span key={l} aria-hidden="true">
               {[...line].map((letter, i) => (
                 <b key={i} style={vars({ '--i': i + l * 3 })}>
                   {letter === ' ' ? '\u00a0' : letter}
@@ -116,8 +116,8 @@ export function ProductStage({ product }: { product: CatalogProduct }) {
         </div>
 
         {!reduced &&
-          product.highlights.map(({ title, note }) => (
-            <div key={title} className="product-say">
+          product.highlights.map(({ title, note }, i) => (
+            <div key={i} className="product-say">
               <h2>
                 <span>{title}</span>
               </h2>

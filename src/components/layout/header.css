@@ -23,6 +23,28 @@ html.dark .site-nav {
   --hover: #14273b;
   --blue: #63b1ff;
 }
+/* A strip with news stands above the bar until the page scrolls. It takes at most two lines. */
+.site-strip {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  padding: 0 16px;
+  overflow: hidden;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.site-strip a { margin-left: 6px; white-space: nowrap; }
+.site-strip u { text-underline-offset: 3px; }
+.site-strip a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.site-nav { transition: top var(--move); }
+.site-strip + .site-nav:not([data-scrolled='true']) { top: 44px; }
+@media (max-width: 639px) {
+  .site-strip { height: 52px; font-size: 15px; }
+  .site-strip + .site-nav:not([data-scrolled='true']) { top: 52px; }
+}
+
 /* At the top the bar belongs to the page */
 .site-nav::before {
   content: '';

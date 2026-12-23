@@ -14,7 +14,7 @@ import { useCart } from '@/lib/context/CartContext';
 import { priceCart } from '@/lib/cart/pricing';
 
 export default function CartPage() {
-  const { cart, coupon, isCartReady } = useCart();
+  const { cart, couponPercent, isCartReady } = useCart();
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#020d18] flex flex-col">
@@ -41,7 +41,7 @@ export default function CartPage() {
                 <h2 className="mb-5 text-2xl font-semibold tracking-[-0.03em]">Order Summary</h2>
                 <CouponBox />
                 <div className="receipt-rule my-6" />
-                <ReceiptTotals totals={priceCart(cart, coupon)} />
+                <ReceiptTotals totals={priceCart(cart, couponPercent)} />
                 <Link href="/checkout" className="buy-button receipt-button mt-6">
                   Checkout
                   <ArrowRight size={20} aria-hidden="true" />

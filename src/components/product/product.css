@@ -225,6 +225,17 @@ body:has(.product-buy) .toast-place { bottom: 112px; }
 html.dark .product-spec dt { color: #a9b8cb; }
 .product-spec dd { font-weight: 600; }
 
+.product-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: clamp(72px, 9vw, 140px); }
+.product-gallery-picture { position: relative; aspect-ratio: 4 / 3; border-radius: 28px; overflow: hidden; background: #eef3f9; }
+html.dark .product-gallery-picture { background: #0a1827; }
+.product-gallery-picture:first-child:last-child,
+.product-gallery-film { grid-column: 1 / -1; }
+.product-gallery-film { aspect-ratio: 16 / 9; border-radius: 28px; overflow: hidden; background: #020d18; }
+.product-gallery-film > * { width: 100%; height: 100%; }
+@media (max-width: 639px) {
+  .product-gallery { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
 .product-more { display: block; }
 .product-more-panel { position: relative; display: block; aspect-ratio: 1; border-radius: 28px; }
 .product-more-picture {

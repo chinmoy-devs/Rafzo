@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/lib/context/CartContext';
+import { CatalogProvider } from '@/lib/context/CatalogContext';
+import { getBanner, getCatalog, getPosts } from '@/lib/store';
 import { CartDrawer } from '@/components/cart/CartDrawer';
 import { QuickViewModal } from '@/components/modals/QuickViewModal';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
@@ -26,11 +28,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const [products, banner, posts] = await Promise.all([getCatalog(), getBanner(), getPosts()]);
   return (
     <html
       lang="en"
@@ -64,14 +67,16 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col transition-colors duration-200">
-        <CartProvider>
-          <SmoothScroll>
-            {children}
-            <CartDrawer />
-            <QuickViewModal />
-            <ToastNotification />
-          </SmoothScroll>
-        </CartProvider>
+        <CatalogProvider products={products} site={{ banner, hasBlog: posts.length > 0 }}>
+          <CartProvider>
+            <SmoothScroll>
+              {children}
+              <CartDrawer />
+              <QuickViewModal />
+              <ToastNotification />
+            </SmoothScroll>
+          </CartProvider>
+        </CatalogProvider>
       </body>
     </html>
   );

@@ -1,14 +1,5 @@
 import { CartItem } from '../types';
 
-/** Coupon code -> percent off. */
-export const COUPONS: Record<string, number> = {
-  RAFZO50: 50,
-  MEGA50: 50,
-  TECH25: 25,
-  DISCOUNT25: 25,
-  RAFZO2026: 15,
-};
-
 export const SHIPPING = {
   standard: { label: 'Standard Delivery', days: '3 - 5 Business Days', maxDays: 5, price: 0 },
   express: { label: 'Express Priority', days: '1 - 2 Business Days', maxDays: 2, price: 15 },
@@ -38,10 +29,9 @@ export interface Totals {
   total: number;
 }
 
-/** The only place where an order is added up: cart, checkout and confirmation all show these numbers. */
-export function priceCart(cart: CartItem[], coupon: string, shippingMethod: ShippingMethod = 'standard'): Totals {
+/** The only place where an order is added up: cart, checkout, confirmation and the server that saves it. */
+export function priceCart(cart: CartItem[], percent: number, shippingMethod: ShippingMethod = 'standard'): Totals {
   const subtotal = cents(cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0));
-  const percent = COUPONS[coupon] ?? 0;
   const discount = cents((subtotal * percent) / 100);
   const shipping = cart.length ? SHIPPING[shippingMethod].price : 0;
   const tax = cents((subtotal - discount) * TAX_RATE);
@@ -73,4 +63,5 @@ export interface Order {
   payment: PaymentMethod;
   /** When each delivery step was reached (see ORDER_STEPS); its length is the current step. */
   steps: string[];
+  cancelledAt?: string;
 }
