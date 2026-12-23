@@ -9,8 +9,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // The products have one address
-  redirects: async () => [{ source: '/shop/:slug', destination: '/products/:slug', permanent: true }],
+  redirects: async () => [
+    // The products have one address
+    { source: '/shop/:slug', destination: '/products/:slug', permanent: true },
+    // A second way to the login of the admin
+    { source: '/get-access', destination: '/admin', permanent: false },
+  ],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

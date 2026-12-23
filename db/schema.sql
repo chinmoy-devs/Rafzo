@@ -47,6 +47,8 @@ create table if not exists admin_password (
 
 alter table admin_password add column if not exists tries integer not null default 0;
 alter table admin_password add column if not exists tries_since timestamptz not null default now();
+-- What the owner logs in with. Without one it is the word "admin"
+alter table admin_password add column if not exists email text;
 
 -- Holds a hash of each login cookie, never the cookie itself
 create table if not exists admin_sessions (

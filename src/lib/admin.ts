@@ -6,7 +6,7 @@ import { query } from '@/lib/db';
 
 const COOKIE = 'rafzo_admin';
 const DAYS = 30;
-/** What the owner types in place of an email. */
+/** What the owner logs in with as long as no email was set along with the password. */
 const OWNER = 'admin';
 
 /** Passwords that can be tried in 10 minutes, per account and over all visitors together: addresses can be faked. */
@@ -45,13 +45,13 @@ export const getMember = cache(async (): Promise<Member | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const { rows } = await query<Partial<Member>>(
-    `select m.id::text, m.name, m.email, m.role from admin_sessions s left join admin_members m on m.id = s.member_id
+    `select m.id::text, m.name, coalesce(m.email, (select email from admin_password)) as email, m.role from admin_sessions s left join admin_members m on m.id = s.member_id
      where s.token_hash = $1 and s.expires_at > now()`,
     [digest(token)]
   );
   if (!rows.length) return null;
   const { id, name, email, role } = rows[0];
-  return id ? { id, name: name!, email: email!, role: role! } : { id: '', name: 'Owner', email: OWNER, role: 'owner' };
+  return id ? { id, name: name!, email: email!, role: role! } : { id: '', name: 'Owner', email: email ?? OWNER, role: 'owner' };
 });
 
 export const isAdmin = async () => Boolean(await getMember());
@@ -70,7 +70,8 @@ const countTry = (table: string, where: string) =>
    returning hash, id::text as id`;
 
 export async function startSession(login: string, password: string): Promise<'ok' | 'wrong' | 'blocked'> {
-  const owner = login === OWNER;
+  const { rows: owners } = await query<{ email: string | null }>('select email from admin_password');
+  const owner = login === (owners[0]?.email ?? OWNER);
   const { rows } = owner
     ? await query<{ hash: string; id: string }>(countTry('admin_password', 'true'), [MAX_TRIES])
     : await query<{ hash: string; id: string }>(countTry('admin_members', 'email = $2'), [MAX_TRIES, login]);

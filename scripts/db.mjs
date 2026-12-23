@@ -1,6 +1,6 @@
 // npm run db        starts the local PostgreSQL if there is one, and creates missing tables
 // npm run messages  prints the latest messages from the contact form
-// npm run admin-password  sets the password of /admin and logs out everyone who is in
+// npm run admin-password  sets the owner's email and password of /admin and logs out everyone who is in
 // npm run admin-password:online  the same for the live site: asks for the connection string of its database
 // "npm run dev" and "npm start" run the first one by themselves.
 import { spawnSync } from 'node:child_process';
@@ -190,23 +190,25 @@ async function setPassword(url) {
       url = new URL(text.trim());
     }
     await up(url);
+    const email = (await ask('Your email for the login (it stays hidden while you type): ')).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('That is not an email address. Nothing was changed.');
     const password = await ask('New admin password, at least 10 characters (it stays hidden while you type): ');
     if (password.length < 10) throw new Error('That is shorter than 10 characters. Nothing was changed.');
     if ((await ask('The same password again: ')) !== password) throw new Error('The two are not the same. Nothing was changed.');
-    await savePassword(url, password);
+    await savePassword(url, email, password);
   });
 }
 
-async function savePassword(url, password) {
+async function savePassword(url, email, password) {
   const [N, r, p] = [16384, 8, 5];
   const salt = randomBytes(16);
   // The settings are part of the text, so they can be raised later without breaking this password
   const hash = [N, r, p, salt.toString('hex'), scryptSync(password, salt, 64, { N, r, p }).toString('hex')].join('.');
   await connected(url, async (client) => {
-    await client.query('insert into admin_password (hash) values ($1) on conflict (id) do update set hash = excluded.hash, tries = 0', [hash]);
+    await client.query('insert into admin_password (hash, email) values ($1, $2) on conflict (id) do update set hash = excluded.hash, email = excluded.email, tries = 0', [hash, email]);
     await client.query('delete from admin_sessions');
   });
-  console.log('Password saved. Log in at /admin.');
+  console.log(`Password saved. Log in at /admin as ${email}.`);
 }
 
 const COMMANDS = { messages, password: setPassword, 'password-online': () => setPassword(null) };

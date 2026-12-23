@@ -21,7 +21,7 @@ export function Login({ ready }: { ready: boolean }) {
           <>
             <div className="letter-field mt-9">
               <label htmlFor="admin-login">Email or name</label>
-              <input id="admin-login" name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus maxLength={254} defaultValue="admin" />
+              <input id="admin-login" name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus maxLength={254} />
             </div>
             <div className="letter-field mt-7">
               <label htmlFor="admin-password">Password</label>
