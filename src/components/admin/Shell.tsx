@@ -123,8 +123,9 @@ export function Shell({ me, waiting, children }: { me: Member; waiting: Waiting;
   }, [open]);
 
   return (
-    <div className={`palette desk ${slim ? 'desk-slim' : ''}`} style={paletteVars(section)}>
-      <div className="desk-side" data-lenis-prevent>
+    // The sheet scrolls by itself, so the smooth scrolling of the shop must leave the mouse wheel alone here
+    <div className={`palette desk ${slim ? 'desk-slim' : ''}`} style={paletteVars(section)} data-lenis-prevent>
+      <div className="desk-side">
         <Link href="/admin" className="desk-home" aria-label="Rafzo, dashboard" onNavigate={askBeforeLeaving}>
           <Mark />
         </Link>

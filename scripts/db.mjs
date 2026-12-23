@@ -163,15 +163,22 @@ async function messages(url) {
   }
 }
 
-/** Asks questions in the terminal without showing the answers. */
+/** Asks questions in the terminal. Secret answers show as stars, so it is clear that something arrived. */
 async function secretly(work) {
   const silent = new Writable({ write: (chunk, encoding, done) => done() });
   const input = createInterface({ input: process.stdin, output: silent, terminal: process.stdin.isTTY });
   input.on('SIGINT', () => input.close());
   const lines = input[Symbol.asyncIterator]();
-  const ask = async (question) => {
+  const ask = async (question, visible = false) => {
     process.stdout.write(question);
+    const draw = (_, key) => {
+      if (key?.name === 'return' || key?.name === 'enter') return;
+      const shown = visible ? input.line : '*'.repeat(Math.min(input.line.length, 30));
+      process.stdout.write(`\r\x1b[K${question}${shown}`);
+    };
+    if (process.stdin.isTTY) process.stdin.on('keypress', draw);
     const { value } = await lines.next();
+    process.stdin.off('keypress', draw);
     process.stdout.write('\n');
     return value ?? '';
   };
@@ -182,19 +189,35 @@ async function secretly(work) {
   }
 }
 
+/** Also finds it inside copied settings such as DATABASE_URL="postgresql://..." */
+const findAddress = (text) => text.match(/postgres(ql)?:\/\/[^\s'"]+/)?.[0];
+
+const clipboard = () =>
+  process.platform === 'win32'
+    ? (spawnSync('powershell', ['-NoProfile', '-Command', 'Get-Clipboard -Raw'], { encoding: 'utf8' }).stdout ?? '')
+    : '';
+
 async function setPassword(url) {
   await secretly(async (ask) => {
     if (!url) {
-      const text = await ask('Connection string of the online database (paste it, it stays hidden): ');
-      if (!/^postgres(ql)?:\/\//.test(text.trim())) throw new Error('That is not a PostgreSQL connection string. Nothing was changed.');
-      url = new URL(text.trim());
+      console.log('Copy the connection string (DATABASE_URL) of the online database, then come back here.');
+      let address;
+      for (let left = 10; !address && left; left--) {
+        address = findAddress(await ask('Press Enter: ')) ?? findAddress(clipboard());
+        if (!address) console.log('Not copied yet (a screenshot replaces what was copied). Copy it again, then come back here.');
+      }
+      if (!address) throw new Error('The copied text has no PostgreSQL connection string. Nothing was changed.');
+      url = new URL(address);
+      if (['localhost', '127.0.0.1'].includes(url.hostname)) throw new Error('That is the local database, not the online one. Nothing was changed.');
+      console.log(`Found it: ${url.hostname}`);
     }
     await up(url);
-    const email = (await ask('Your email for the login (it stays hidden while you type): ')).trim().toLowerCase();
+    const email = (await ask('Your email for the login: ', true)).trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('That is not an email address. Nothing was changed.');
-    const password = await ask('New admin password, at least 10 characters (it stays hidden while you type): ');
+    console.log('Now a new admin password, at least 10 characters. It shows as stars.');
+    const password = await ask('Password: ');
     if (password.length < 10) throw new Error('That is shorter than 10 characters. Nothing was changed.');
-    if ((await ask('The same password again: ')) !== password) throw new Error('The two are not the same. Nothing was changed.');
+    if ((await ask('Same again: ')) !== password) throw new Error('The two are not the same. Nothing was changed.');
     await savePassword(url, email, password);
   });
 }
